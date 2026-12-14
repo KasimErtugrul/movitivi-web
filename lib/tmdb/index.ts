@@ -6,3 +6,5 @@ export * from "./detail-types";
 export * from "./home";
 export * from "./search";
 export * from "./detail";
+export * from "./tv-types";
+export * from "./tv";

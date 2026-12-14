@@ -1,5 +1,5 @@
-import { MediaDetailClient } from "@/components/detail/MediaDetailClient";
-import { getTvFullDetail } from "@/lib/tmdb";
+import { TvDetailClient } from "@/components/tv/TvDetailClient";
+import { getTvDetail } from "@/lib/tmdb";
 import { notFound } from "next/navigation";
 
 interface TvPageProps {
@@ -9,8 +9,8 @@ interface TvPageProps {
 export default async function TvDetailPage({ params }: TvPageProps) {
   const { id } = await params;
 
-  const show = await getTvFullDetail(id).catch(() => null);
+  const show = await getTvDetail(id).catch(() => null);
   if (!show) notFound();
 
-  return <MediaDetailClient media={show} mediaType="tv" />;
+  return <TvDetailClient show={show} />;
 }

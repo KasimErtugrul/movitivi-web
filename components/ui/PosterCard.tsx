@@ -45,9 +45,11 @@ export function PosterCard({ href, title, year, rating, posterUrl, badge }: Post
         </h3>
         <div className="mt-2 flex items-center justify-between text-xs text-zinc-400">
           <span>{year}</span>
-          <span className="rounded-md bg-amber-400/15 px-2 py-0.5 font-bold text-amber-300">
-            ★ {rating ? rating.toFixed(1) : "0.0"}
-          </span>
+          {typeof rating === "number" && rating > 0 && (
+            <span className="rounded-md bg-amber-400/15 px-2 py-0.5 font-bold text-amber-300">
+              ★ {rating.toFixed(1)}
+            </span>
+          )}
         </div>
       </div>
     </Link>

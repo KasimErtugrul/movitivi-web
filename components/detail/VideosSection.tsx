@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { youtubeVideos } from "@/lib/media";
 import type { VideoResult } from "@/lib/tmdb/detail-types";
@@ -18,13 +19,13 @@ export function VideosSection({ videos, title, onPlay }: VideosSectionProps) {
   return (
     <section className="space-y-5">
       <SectionHeading eyebrow="Klipler & Tanıtımlar" title="Videolar" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ScrollRow itemClassName="w-72 sm:w-80">
         {list.map((vid) => (
           <button
             key={vid.id}
             type="button"
             onClick={() => onPlay({ key: vid.key, name: vid.name || title })}
-            className="group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-left transition-all hover:-translate-y-1 hover:border-amber-400/50"
+            className="group w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-left transition-all hover:-translate-y-1 hover:border-amber-400/50"
           >
             <div className="relative aspect-video w-full overflow-hidden bg-zinc-900">
               <Image
@@ -48,7 +49,7 @@ export function VideosSection({ videos, title, onPlay }: VideosSectionProps) {
             </div>
           </button>
         ))}
-      </div>
+      </ScrollRow>
     </section>
   );
 }

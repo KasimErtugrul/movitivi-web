@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PillTabs } from "@/components/ui/PillTabs";
 import { PosterCard } from "@/components/ui/PosterCard";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { yearOf } from "@/lib/format";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
@@ -12,8 +13,10 @@ type RelatedTab = "recommendations" | "similar";
 
 const LIMIT = 10;
 
+type RelatedRefs = Pick<MovieDetailModel, "recommendations" | "similar">;
+
 interface RelatedSectionProps {
-  media: MovieDetailModel;
+  media: RelatedRefs;
   mediaType: "movie" | "tv";
 }
 
@@ -37,7 +40,7 @@ export function RelatedSection({ media, mediaType }: RelatedSectionProps) {
         title="İlgili Yapımlar"
         aside={<PillTabs tabs={tabs} active={tab} onChange={setTab} />}
       />
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <ScrollRow itemClassName="w-40 sm:w-44">
         {active.map((item) => (
           <PosterCard
             key={item.id}
@@ -48,7 +51,7 @@ export function RelatedSection({ media, mediaType }: RelatedSectionProps) {
             posterUrl={getTmdbImageUrl(item.poster_path, "w500")}
           />
         ))}
-      </div>
+      </ScrollRow>
     </section>
   );
 }

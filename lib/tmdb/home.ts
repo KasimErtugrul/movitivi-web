@@ -1,23 +1,38 @@
 import { fetchTmdb } from "./client";
 import type { MediaItem, TmdbListResponse } from "./types";
 
-export async function getTrendingAll(
-  timeWindow: "day" | "week" = "week"
-): Promise<MediaItem[]> {
-  const data = await fetchTmdb<TmdbListResponse<MediaItem>>(
-    `/trending/all/${timeWindow}`
-  );
-  return data.results.filter(
-    (item) => item.media_type === "movie" || item.media_type === "tv"
-  );
+// Ana sayfa listeleri: Türkiye bölgesi, Türkçe içerik.
+// Tek liste düşse bile sayfanın gerisi yaşamaya devam etsin.
+async function fetchMovieList(path: string): Promise<MediaItem[]> {
+  try {
+    const data = await fetchTmdb<TmdbListResponse<MediaItem>>(
+      `${path}?region=tr`
+    );
+    return data.results.map((item) => ({
+      ...item,
+      media_type: "movie" as const,
+    }));
+  } catch {
+    return [];
+  }
 }
 
+/** Vizyondaki filmler (TR). */
+export async function getNowPlayingMovies(): Promise<MediaItem[]> {
+  return fetchMovieList("/movie/now_playing");
+}
+
+/** Popüler filmler (TR). */
 export async function getPopularMovies(): Promise<MediaItem[]> {
-  const data = await fetchTmdb<TmdbListResponse<MediaItem>>("/movie/popular");
-  return data.results.map((item) => ({ ...item, media_type: "movie" }));
+  return fetchMovieList("/movie/popular");
 }
 
-export async function getPopularTv(): Promise<MediaItem[]> {
-  const data = await fetchTmdb<TmdbListResponse<MediaItem>>("/tv/popular");
-  return data.results.map((item) => ({ ...item, media_type: "tv" }));
+/** En yüksek puanlı filmler (TR). */
+export async function getTopRatedMovies(): Promise<MediaItem[]> {
+  return fetchMovieList("/movie/top_rated");
+}
+
+/** Yakında vizyona girecek filmler (TR). */
+export async function getUpcomingMovies(): Promise<MediaItem[]> {
+  return fetchMovieList("/movie/upcoming");
 }

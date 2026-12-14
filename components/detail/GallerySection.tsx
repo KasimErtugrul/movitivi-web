@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { PillTabs } from "@/components/ui/PillTabs";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import type { ImageAsset, Images } from "@/lib/tmdb/detail-types";
@@ -26,15 +27,10 @@ interface GalleryGridProps {
 
 function GalleryGrid({ tab, items, title, onSelect }: GalleryGridProps) {
   const isBackdrop = tab === "backdrops";
+  const itemClass = isBackdrop ? "w-[300px] sm:w-[420px]" : "w-36 sm:w-44";
 
   return (
-    <div
-      className={
-        isBackdrop
-          ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-          : "grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6"
-      }
-    >
+    <ScrollRow itemClassName={itemClass}>
       {items.map((img, idx) => {
         const thumb = getTmdbImageUrl(img.file_path, isBackdrop ? "w780" : "w500");
         if (!thumb) return null;
@@ -43,7 +39,7 @@ function GalleryGrid({ tab, items, title, onSelect }: GalleryGridProps) {
             key={`${img.file_path}-${idx}`}
             type="button"
             onClick={() => onSelect(img.file_path)}
-            className={`group relative cursor-zoom-in overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 ${
+            className={`group relative w-full cursor-zoom-in overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 ${
               isBackdrop ? "aspect-video" : "aspect-[2/3]"
             }`}
           >
@@ -67,7 +63,7 @@ function GalleryGrid({ tab, items, title, onSelect }: GalleryGridProps) {
           </button>
         );
       })}
-    </div>
+    </ScrollRow>
   );
 }
 

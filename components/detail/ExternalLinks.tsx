@@ -4,13 +4,16 @@ const BASE =
   "rounded-full border px-3 py-1.5 text-xs backdrop-blur-md transition";
 const NEUTRAL = `${BASE} border-white/15 bg-white/5 text-zinc-300`;
 
+// Sadece harici bağlantılar için gerekli alanlar istenir; film ve dizi modeli uyumlu olur.
+type ExternalRefs = Pick<MovieDetailModel, "external_ids" | "imdb_id" | "homepage">;
+
 interface LinkSpec {
   label: string;
   href: string;
   className: string;
 }
 
-function buildLinks(media: MovieDetailModel): LinkSpec[] {
+function buildLinks(media: ExternalRefs): LinkSpec[] {
   const ext = media.external_ids;
   const imdbId = ext?.imdb_id || media.imdb_id;
   const links: (LinkSpec | null)[] = [
@@ -53,7 +56,8 @@ function buildLinks(media: MovieDetailModel): LinkSpec[] {
   return links.filter((l): l is LinkSpec => l !== null);
 }
 
-export function ExternalLinks({ media }: { media: MovieDetailModel }) {
+// (ExternalRefs tanımı dosyanın başında)
+export function ExternalLinks({ media }: { media: ExternalRefs }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {buildLinks(media).map((link) => (

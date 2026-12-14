@@ -1,19 +1,29 @@
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeRow } from "@/components/home/HomeRow";
 import {
+  getAiringTodayTv,
   getNowPlayingMovies,
+  getOnTheAirTv,
   getPopularMovies,
+  getPopularTv,
   getTopRatedMovies,
+  getTopRatedTv,
   getUpcomingMovies,
 } from "@/lib/tmdb";
 
 export default async function HomePage() {
-  const [nowPlaying, popular, topRated, upcoming] = await Promise.all([
-    getNowPlayingMovies(),
-    getPopularMovies(),
-    getTopRatedMovies(),
-    getUpcomingMovies(),
-  ]);
+  // Film ve dizi listeleri dönüşümlü dizilecek; tek liste düşerse şerit gizlenir.
+  const [nowPlaying, airingToday, popularMovies, popularTv, topRatedMovies, topRatedTv, upcoming, onTheAir] =
+    await Promise.all([
+      getNowPlayingMovies(),
+      getAiringTodayTv(),
+      getPopularMovies(),
+      getPopularTv(),
+      getTopRatedMovies(),
+      getTopRatedTv(),
+      getUpcomingMovies(),
+      getOnTheAirTv(),
+    ]);
 
   return (
     <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">
@@ -26,20 +36,44 @@ export default async function HomePage() {
           items={nowPlaying}
         />
         <HomeRow
+          eyebrow="Bugün Ekranlarda"
+          title="Bugün Yayında Olan Diziler"
+          items={airingToday}
+          mediaType="tv"
+        />
+        <HomeRow
           eyebrow="En Çok İzlenenler"
           title="Popüler Filmler"
-          items={popular}
+          items={popularMovies}
+        />
+        <HomeRow
+          eyebrow="Dizi Dünyası"
+          title="Popüler Diziler"
+          items={popularTv}
+          mediaType="tv"
         />
         <HomeRow
           eyebrow="Zirvedekiler"
-          title="En Yüksek Puanlılar"
-          items={topRated}
+          title="En Yüksek Puanlı Filmler"
+          items={topRatedMovies}
+        />
+        <HomeRow
+          eyebrow="Sezonun Favorileri"
+          title="En Yüksek Puanlı Diziler"
+          items={topRatedTv}
+          mediaType="tv"
         />
         <HomeRow
           eyebrow="Perdeye Geliyor"
           title="Yakında Vizyonda"
           items={upcoming}
           upcoming
+        />
+        <HomeRow
+          eyebrow="Şu An Yayında"
+          title="Yayındaki Diziler"
+          items={onTheAir}
+          mediaType="tv"
         />
       </div>
 

@@ -1,0 +1,8 @@
+// Dışarıya açılan tek giriş noktası: `import { ... } from "@/lib/tmdb"`.
+// İstemci bileşenleri sır içermeyen alt modülleri (images, types) doğrudan import eder.
+export * from "./images";
+export * from "./types";
+export * from "./detail-types";
+export * from "./home";
+export * from "./search";
+export * from "./detail";

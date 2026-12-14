@@ -1,69 +1,101 @@
+import {
+  getPopularMovies,
+  getPopularTv,
+  getTmdbImageUrl,
+  getTrendingAll,
+  type MediaItem,
+} from "@/lib/tmdb";
 import Image from "next/image";
+import Link from "next/link";
 
-export default function Home() {
+function MediaCard({ item }: { item: MediaItem }) {
+  const title = item.title || item.name || "Başlıksız";
+  const dateStr = item.release_date || item.first_air_date || "";
+  const year = dateStr ? dateStr.slice(0, 4) : "";
+  const mediaType = item.media_type === "tv" ? "tv" : "movie";
+  const posterUrl = getTmdbImageUrl(item.poster_path, "w500");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <Link
+      href={`/${mediaType}/${item.id}`}
+      className="group flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/80 transition hover:-translate-y-1 hover:border-zinc-600"
+    >
+      <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-800">
+        {posterUrl ? (
+          <Image
+            src={posterUrl}
+            alt={title}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+            className="object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center p-4 text-center text-xs text-zinc-400">
+            Görsel Yok
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-3">
+        <h3 className="line-clamp-1 text-sm font-semibold text-zinc-100 group-hover:text-amber-400">
+          {title}
+        </h3>
+        <div className="mt-2 flex items-center justify-between text-xs text-zinc-400">
+          <span>{year || "—"}</span>
+          <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-medium text-amber-400">
+            ★ {item.vote_average ? item.vote_average.toFixed(1) : "0.0"}
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+    </Link>
+  );
+}
+
+function MediaSection({ title, items }: { title: string; items: MediaItem[] }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold tracking-tight text-white">{title}</h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {items.slice(0, 10).map((item) => (
+          <MediaCard key={`${item.media_type ?? "item"}-${item.id}`} item={item} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default async function HomePage() {
+  const [trending, popularMovies, popularTv] = await Promise.all([
+    getTrendingAll("week"),
+    getPopularMovies(),
+    getPopularTv(),
+  ]);
+
+  return (
+    <main className="min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white">
+              MoviTivi
+            </h1>
+            <p className="mt-1 text-sm text-zinc-400">
+              Haftanın öne çıkanları, popüler filmler ve diziler.
+            </p>
+          </div>
+
+          <Link
+            href="/search"
+            className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-300 transition hover:bg-amber-400 hover:text-zinc-950"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            🔍 Ara
+          </Link>
+        </header>
+
+        <MediaSection title="Haftanın Trendleri" items={trending} />
+        <MediaSection title="Popüler Filmler" items={popularMovies} />
+        <MediaSection title="Popüler Diziler" items={popularTv} />
+      </div>
+    </main>
   );
 }

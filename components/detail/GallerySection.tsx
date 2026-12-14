@@ -1,0 +1,105 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { PillTabs } from "@/components/ui/PillTabs";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getTmdbImageUrl } from "@/lib/tmdb/images";
+import type { ImageAsset, Images } from "@/lib/tmdb/detail-types";
+
+type GalleryTab = "backdrops" | "posters";
+
+const LIMIT = 12;
+
+interface GallerySectionProps {
+  images?: Images;
+  title: string;
+  onSelect: (filePath: string) => void;
+}
+
+interface GalleryGridProps {
+  tab: GalleryTab;
+  items: ImageAsset[];
+  title: string;
+  onSelect: (filePath: string) => void;
+}
+
+function GalleryGrid({ tab, items, title, onSelect }: GalleryGridProps) {
+  const isBackdrop = tab === "backdrops";
+
+  return (
+    <div
+      className={
+        isBackdrop
+          ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          : "grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6"
+      }
+    >
+      {items.map((img, idx) => {
+        const thumb = getTmdbImageUrl(img.file_path, isBackdrop ? "w780" : "w500");
+        if (!thumb) return null;
+        return (
+          <button
+            key={`${img.file_path}-${idx}`}
+            type="button"
+            onClick={() => onSelect(img.file_path)}
+            className={`group relative cursor-zoom-in overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 ${
+              isBackdrop ? "aspect-video" : "aspect-[2/3]"
+            }`}
+          >
+            <Image
+              src={thumb}
+              alt={`${title} ${isBackdrop ? "sahne" : "afiş"} ${idx + 1}`}
+              fill
+              sizes={isBackdrop ? "(max-width: 768px) 100vw, 33vw" : "(max-width: 640px) 50vw, 20vw"}
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/70 via-transparent to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="text-xs font-medium text-white">
+                {isBackdrop ? "Tam Ekran Gör ⤢" : "Büyüt ⤢"}
+              </span>
+              {isBackdrop && img.width && img.height && (
+                <span className="rounded bg-black/60 px-2 py-0.5 text-[10px] text-zinc-300">
+                  {img.width}×{img.height}
+                </span>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function GallerySection({ images, title, onSelect }: GallerySectionProps) {
+  const [tab, setTab] = useState<GalleryTab>("backdrops");
+  const backdrops = (images?.backdrops ?? []).slice(0, LIMIT);
+  const posters = (images?.posters ?? []).slice(0, LIMIT);
+
+  if (backdrops.length === 0 && posters.length === 0) return null;
+
+  return (
+    <section className="space-y-5">
+      <SectionHeading
+        eyebrow="Yüksek Çözünürlüklü Medya"
+        title="Galeri & Afişler"
+        aside={
+          <PillTabs
+            active={tab}
+            onChange={setTab}
+            tabs={[
+              { id: "backdrops", label: `Sahneler (${backdrops.length})` },
+              { id: "posters", label: `Afişler (${posters.length})` },
+            ]}
+          />
+        }
+      />
+      <GalleryGrid
+        tab={tab}
+        items={tab === "backdrops" ? backdrops : posters}
+        title={title}
+        onSelect={onSelect}
+      />
+    </section>
+  );
+}

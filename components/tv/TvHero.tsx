@@ -1,8 +1,8 @@
-import { ExternalLinks } from "@/components/detail/ExternalLinks";
+import Image from "next/image";
 import { pickBestTrailer } from "@/lib/media";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import type { TvDetailModel } from "@/lib/tmdb/tv-types";
-import Image from "next/image";
+import { ExternalLinks } from "@/components/detail/ExternalLinks";
 import { TvHeroInfo } from "./TvHeroInfo";
 
 interface TvHeroProps {

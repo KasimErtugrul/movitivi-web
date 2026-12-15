@@ -5,16 +5,20 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 const NAV_LINKS = [
-  { href: "/", label: "Ana Sayfa", match: (url: string) => url === "/" },
   {
-    href: "/search?type=movie",
-    label: "Filmler",
-    match: (url: string) => url === "/search?type=movie",
+    href: "/",
+    label: "Ana Sayfa",
+    match: (url: string) => url === "/" || url === "/?sekme=movie",
   },
   {
-    href: "/search?type=tv",
+    href: "/?sekme=movie",
+    label: "Filmler",
+    match: (url: string) => url === "/?sekme=movie",
+  },
+  {
+    href: "/?sekme=tv",
     label: "Diziler",
-    match: (url: string) => url === "/search?type=tv",
+    match: (url: string) => url === "/?sekme=tv",
   },
   {
     href: "/search",

@@ -1,5 +1,8 @@
 // TMDB ile konuşan TEK nokta. API anahtarı yalnızca burada okunur.
-const TMDB_BASE_URL = "https://api.themoviedb.org/3";
+// TMDB_BASE_URL yalnızca yerel test/mock amaçlı override edilebilir.
+const TMDB_BASE_URL =
+  process.env.TMDB_BASE_URL?.trim().replace(/\/$/, "") ||
+  "https://api.themoviedb.org/3";
 
 interface FetchOptions {
   revalidate?: number;

@@ -1,0 +1,133 @@
+// Filmler / Diziler sekmelerine ek discover kombinasyonları (23-32).
+import { currentYear, type HomeListDef } from "./home-list-types";
+
+export const EXTRA_HOME_LISTS: HomeListDef[] = [
+  {
+    id: "hidden-gems",
+    tabs: ["movie"],
+    eyebrow: "Az Bilinen İyi İşler",
+    title: "Gizli Cevherler",
+    mediaType: "movie",
+    params: {
+      with_genres: "18,9648",
+      "vote_average.gte": "7.8",
+      "vote_count.lte": "100",
+      sort_by: "vote_average.desc",
+    },
+  },
+  {
+    id: "epic-history",
+    tabs: ["movie"],
+    eyebrow: "Uzun Soluklu",
+    title: "Epik Süreli Tarih & Savaş",
+    mediaType: "movie",
+    params: {
+      with_genres: "36,10752",
+      "with_runtime.gte": "150",
+      "vote_count.gte": "500",
+      sort_by: "vote_average.desc",
+    },
+  },
+  {
+    id: "b-movie-horror",
+    tabs: ["movie"],
+    eyebrow: "Ölümsüz Kötüler",
+    title: "B-Sınıfı Korku Maratonu",
+    mediaType: "movie",
+    params: {
+      with_genres: "27",
+      "vote_average.lte": "4.5",
+      "vote_count.gte": "200",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "nolan-people",
+    tabs: ["movie"],
+    eyebrow: "Çok Yönlü İsimler",
+    title: "Nolan'ın Tüm İşleri",
+    mediaType: "movie",
+    params: {
+      with_people: "525",
+      sort_by: "primary_release_date.desc",
+    },
+  },
+  {
+    id: "scifi-no-cliche",
+    tabs: ["movie"],
+    eyebrow: "Temiz Seçki",
+    title: "Klişesiz Bilim Kurgu",
+    mediaType: "movie",
+    params: {
+      with_genres: "878",
+      without_keywords: "4565",
+      "vote_count.gte": "500",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "not-on-netflix",
+    tabs: ["movie"],
+    eyebrow: "Katalog Farkı",
+    title: "Netflix Dışındakiler",
+    mediaType: "movie",
+    params: {
+      watch_region: "US",
+      without_watch_providers: "8",
+      "vote_count.gte": "1000",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "free-family-tr",
+    tabs: ["movie"],
+    eyebrow: "Bedava İzle (TR)",
+    title: "Ücretsiz & Reklamlı Aile Filmleri",
+    mediaType: "movie",
+    params: {
+      watch_region: "TR",
+      with_watch_monetization_types: "free|ads",
+      with_genres: "10751",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "theatrical-tv",
+    tabs: ["tv"],
+    eyebrow: "Büyük Perde",
+    title: "Sinemaya Da Giden Diziler",
+    mediaType: "tv",
+    params: {
+      screened_theatrically: "true",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "drama-without-netflix",
+    tabs: ["tv"],
+    eyebrow: "Bağımsız Kalite",
+    title: "Netflix Dışı Efsane Dramalar",
+    mediaType: "tv",
+    params: {
+      with_genres: "18",
+      without_networks: "213",
+      "vote_average.gte": "8.0",
+      "vote_count.gte": "500",
+      sort_by: "vote_average.desc",
+    },
+  },
+  {
+    id: "new-gen-tv",
+    tabs: ["tv"],
+    eyebrow: "Yeni Kuşak",
+    title: `Yeni Nesil Diziler (2024–${currentYear()})`,
+    mediaType: "tv",
+    params: {
+      "first_air_date.gte": "2024-01-01",
+      "first_air_date.lte": `${currentYear()}-12-31`,
+      with_original_language: "en|es",
+      "vote_count.gte": "250",
+      sort_by: "popularity.desc",
+    },
+  },
+];

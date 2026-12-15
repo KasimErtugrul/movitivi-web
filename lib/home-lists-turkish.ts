@@ -1,0 +1,137 @@
+// Ana sayfa ("Öne Çıkanlar") sekmesinin Türkçe içerik listeleri.
+// Bu listeler aynı zamanda Filmler / Diziler sekmelerinde de görünür.
+import { daysAgoIso, type HomeListDef } from "./home-list-types";
+
+export const TURKISH_HOME_LISTS: HomeListDef[] = [
+  {
+    id: "tr-movies-popular",
+    tabs: ["turkish", "movie"],
+    eyebrow: "Türkiye'nin Favorileri",
+    title: "Popüler Türk Filmleri",
+    mediaType: "movie",
+    params: {
+      with_original_language: "tr",
+      "vote_count.gte": "30",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "tr-movies-top",
+    tabs: ["turkish", "movie"],
+    eyebrow: "Yerli Zirve",
+    title: "En Yüksek Puanlı Türk Filmleri",
+    mediaType: "movie",
+    params: {
+      with_original_language: "tr",
+      "vote_average.gte": "7.0",
+      "vote_count.gte": "300",
+      sort_by: "vote_average.desc",
+    },
+  },
+  {
+    id: "tr-movies-classics",
+    tabs: ["turkish", "movie"],
+    eyebrow: "Yeşilçam Mirası",
+    title: "Türk Sineması Klasikleri",
+    mediaType: "movie",
+    params: {
+      with_original_language: "tr",
+      "primary_release_date.lte": "2000-12-31",
+      "vote_average.gte": "7.5",
+      "vote_count.gte": "500",
+      sort_by: "vote_average.desc",
+    },
+  },
+  {
+    id: "tr-movies-comedy",
+    tabs: ["turkish", "movie"],
+    eyebrow: "Gülmeca Seçki",
+    title: "Türk Komedileri",
+    mediaType: "movie",
+    params: {
+      with_original_language: "tr",
+      with_genres: "35",
+      "vote_count.gte": "200",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "turkish-cinema",
+    tabs: ["turkish", "movie"],
+    eyebrow: "Yerli Yapımlar",
+    title: "Yeni Türk Filmleri",
+    mediaType: "movie",
+    params: {
+      with_original_language: "tr",
+      region: "TR",
+      with_release_type: "3",
+      "primary_release_date.gte": daysAgoIso(730),
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "tr-tv-popular",
+    tabs: ["turkish", "tv"],
+    eyebrow: "Ekranın Yıldızları",
+    title: "Popüler Türk Dizileri",
+    mediaType: "tv",
+    params: {
+      with_original_language: "tr",
+      "vote_count.gte": "30",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "tr-tv-top",
+    tabs: ["turkish", "tv"],
+    eyebrow: "Yerli Dizi Zirvesi",
+    title: "En Yüksek Puanlı Türk Dizileri",
+    mediaType: "tv",
+    params: {
+      with_original_language: "tr",
+      "vote_average.gte": "7.5",
+      "vote_count.gte": "200",
+      sort_by: "vote_average.desc",
+    },
+  },
+  {
+    id: "tr-tv-airing",
+    tabs: ["turkish", "tv"],
+    eyebrow: "Bu Ay Yayında",
+    title: "Yayındaki Türk Dizileri",
+    mediaType: "tv",
+    params: {
+      with_original_language: "tr",
+      "air_date.gte": daysAgoIso(30),
+      "air_date.lte": daysAgoIso(0),
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "tr-tv-streaming",
+    tabs: ["turkish", "tv"],
+    eyebrow: "TR Abonelikleri",
+    title: "Platformlardaki Türk Dizileri",
+    mediaType: "tv",
+    params: {
+      watch_region: "TR",
+      with_watch_providers: "8|337|119",
+      with_watch_monetization_types: "flatrate",
+      with_original_language: "tr",
+      sort_by: "popularity.desc",
+    },
+  },
+  {
+    id: "tr-tv-comedy",
+    tabs: ["turkish", "tv"],
+    eyebrow: "Türk Usulü Kahkaha",
+    title: "Türk Komedi Dizileri",
+    mediaType: "tv",
+    params: {
+      with_original_language: "tr",
+      with_genres: "35",
+      "vote_count.gte": "150",
+      sort_by: "popularity.desc",
+    },
+  },
+];

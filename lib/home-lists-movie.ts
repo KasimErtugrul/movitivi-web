@@ -1,14 +1,11 @@
-// Filmler sekmesinin şerit tanımları: 4 hazır (trending) + 12 discover kombinasyonu.
-import {
-  currentYear,
-  daysAgoIso,
-  type HomeListDef,
-} from "./home-list-types";
+// Filmler sekmesinin şerit tanımları: 4 hazır (trending) + 11 discover kombinasyonu.
+// Türkçe listeler home-lists-turkish.ts'te, diğer kombinasyonlar home-lists-extra.ts'te.
+import { currentYear, type HomeListDef } from "./home-list-types";
 
 export const MOVIE_HOME_LISTS: HomeListDef[] = [
   {
     id: "now-playing",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Vizyonda",
     title: "Vizyondaki Filmler",
     mediaType: "movie",
@@ -16,7 +13,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "popular-movies",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "En Çok İzlenenler",
     title: "Popüler Filmler",
     mediaType: "movie",
@@ -24,7 +21,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "top-rated-movies",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Zirvedekiler",
     title: "En Yüksek Puanlı Filmler",
     mediaType: "movie",
@@ -32,7 +29,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "upcoming-movies",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Sırada",
     title: "Yakında Vizyonda",
     mediaType: "movie",
@@ -41,7 +38,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "modern-sci-fi",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "2020 Sonrası Seçki",
     title: "Modern Bilim Kurgu & Macera",
     mediaType: "movie",
@@ -55,7 +52,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "platform-action-tr",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "TR Abonelikleri",
     title: "Netflix & Disney+ Aksiyonları",
     mediaType: "movie",
@@ -69,7 +66,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "dicaprio-nolan",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "İkili İş Birliği",
     title: "DiCaprio × Nolan",
     mediaType: "movie",
@@ -81,7 +78,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "box-office-horror",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Gişe Şampiyonları",
     title: "Gişe Kralı Korku Filmleri",
     mediaType: "movie",
@@ -94,7 +91,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "a24-shorts",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Bağımsız Sinema",
     title: "A24'ten Kısa Dramalar",
     mediaType: "movie",
@@ -107,22 +104,8 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
     },
   },
   {
-    id: "turkish-cinema",
-    tab: "movie",
-    eyebrow: "Yerli Yapımlar",
-    title: "Yeni Türk Filmleri",
-    mediaType: "movie",
-    params: {
-      with_original_language: "tr",
-      region: "TR",
-      with_release_type: "3",
-      "primary_release_date.gte": daysAgoIso(730),
-      sort_by: "popularity.desc",
-    },
-  },
-  {
     id: "family-animation",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Aile İçin",
     title: "Aile Boyu Animasyonlar",
     mediaType: "movie",
@@ -135,7 +118,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "time-travel-ai",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Tematik Seçki",
     title: "Zaman Yolculuğu & Yapay Zeka",
     mediaType: "movie",
@@ -148,7 +131,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "nineties-crime",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Nostalji",
     title: "90'lar Suç & Gerilim Klasikleri",
     mediaType: "movie",
@@ -163,7 +146,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "digital-new",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Dijital Vizyon",
     title: "Platformlara Yeni Düşenler",
     mediaType: "movie",
@@ -177,7 +160,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "korean-mystery",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Asya Sineması",
     title: "Kore Gizem & Gerilim",
     mediaType: "movie",
@@ -192,7 +175,7 @@ export const MOVIE_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "indie-not-studios",
-    tab: "movie",
+    tabs: ["movie"],
     eyebrow: "Keşfedilmemişler",
     title: "Büyük Stüdyo Dışı İyi Sinema",
     mediaType: "movie",

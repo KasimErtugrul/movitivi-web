@@ -1,7 +1,8 @@
 // Ana sayfa şeritlerinin ortak tipleri ve tarih yardımcıları.
 // Sunucu tarafı registry (home-lists.ts) ile istemci şerit bileşeni paylaşır.
 
-export type HomeTab = "movie" | "tv";
+// turkish: ana sayfa (Türkçe içerik); movie/tv: Filmler / Diziler sekmeleri.
+export type HomeTab = "turkish" | "movie" | "tv";
 
 /** Mevcut trending uç noktalarını kullanan hazır listeler. */
 export type HomeListPreset =
@@ -17,7 +18,8 @@ export type HomeListPreset =
 export interface HomeListDef {
   /** /api/home-list?list= çağrısında kullanılan kararlı kimlik. */
   id: string;
-  tab: HomeTab;
+  /** Şeridin göründüğü sekmeler (Türkçe listeler hem ana sayfa hem film/dizi). */
+  tabs: HomeTab[];
   eyebrow: string;
   title: string;
   mediaType: "movie" | "tv";
@@ -31,6 +33,7 @@ export interface HomeListDef {
 /** İstemciye taşınabilen sade şerit tanımı (fonksiyon içermez). */
 export interface HomeSectionDef {
   id: string;
+  tabs: HomeTab[];
   eyebrow: string;
   title: string;
   mediaType: "movie" | "tv";

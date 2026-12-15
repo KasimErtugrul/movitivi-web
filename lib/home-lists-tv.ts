@@ -1,4 +1,5 @@
 // Diziler sekmesinin şerit tanımları: 4 hazır (trending) + 10 discover kombinasyonu.
+// Türkçe listeler home-lists-turkish.ts'te, diğer kombinasyonlar home-lists-extra.ts'te.
 import {
   currentYear,
   daysAgoIso,
@@ -8,7 +9,7 @@ import {
 export const TV_HOME_LISTS: HomeListDef[] = [
   {
     id: "airing-today",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Bugün Ekranlarda",
     title: "Bugün Yayında Olan Diziler",
     mediaType: "tv",
@@ -16,7 +17,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "popular-tv",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Dizi Dünyası",
     title: "Popüler Diziler",
     mediaType: "tv",
@@ -24,7 +25,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "top-rated-tv",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Dizi Zirvesi",
     title: "En Yüksek Puanlı Diziler",
     mediaType: "tv",
@@ -32,7 +33,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "on-the-air",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Bu Sezon",
     title: "Şu An Yayında Olan Diziler",
     mediaType: "tv",
@@ -40,7 +41,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "ended-miniseries",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Tek Sezonluk Efsaneler",
     title: "Final Yapmış Mini Diziler",
     mediaType: "tv",
@@ -54,7 +55,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "hbo-returning",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Yayında Devam",
     title: "HBO'nun Devam Eden Dizileri",
     mediaType: "tv",
@@ -66,7 +67,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "weekly-episodes",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Güncel",
     title: "Bu Haftanın Yeni Bölümleri",
     mediaType: "tv",
@@ -79,7 +80,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "japanese-anime",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Anime Dünyası",
     title: "Efsane Japon Animeleri",
     mediaType: "tv",
@@ -95,7 +96,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "short-sitcoms",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Hızlı İzleme",
     title: "Kısa Bölümlü Komediler",
     mediaType: "tv",
@@ -109,7 +110,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "prime-tr-crime",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "TR Abonelikleri",
     title: "Prime Video Suç & Drama",
     mediaType: "tv",
@@ -123,7 +124,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "canceled-cult",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Kült Miras",
     title: "Erken Bitti Ama Unutulmayanlar",
     mediaType: "tv",
@@ -137,7 +138,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "uk-mystery",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Britanya Havası",
     title: "İngiliz Polisiye & Gizem",
     mediaType: "tv",
@@ -151,7 +152,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "nature-docs",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Ekrandan Kaçış",
     title: "Doğa & Tarih Belgeselleri",
     mediaType: "tv",
@@ -165,7 +166,7 @@ export const TV_HOME_LISTS: HomeListDef[] = [
   },
   {
     id: "planned-series",
-    tab: "tv",
+    tabs: ["tv"],
     eyebrow: "Yeni Sezonlar",
     title: `Yolda Olan Diziler (${currentYear()})`,
     mediaType: "tv",

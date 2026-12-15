@@ -1,8 +1,8 @@
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeTabs } from "@/components/home/HomeTabs";
-import { getNowPlayingMovies } from "@/lib/tmdb";
-import { homeSectionDefs } from "@/lib/home-lists";
 import type { HomeTab } from "@/lib/home-list-types";
+import { homeSectionDefs } from "@/lib/home-lists";
+import { getNowPlayingMovies } from "@/lib/tmdb";
 
 interface HomePageProps {
   searchParams: Promise<{ sekme?: string }>;
@@ -14,7 +14,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     getNowPlayingMovies(),
     searchParams,
   ]);
-  const initialTab: HomeTab = params.sekme === "tv" ? "tv" : "movie";
+  const initialTab: HomeTab =
+    params.sekme === "tv" ? "tv" : params.sekme === "movie" ? "movie" : "turkish";
 
   return (
     <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">

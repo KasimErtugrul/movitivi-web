@@ -18,8 +18,16 @@ import type {
 } from "./home-list-types";
 import { MOVIE_HOME_LISTS } from "./home-lists-movie";
 import { TV_HOME_LISTS } from "./home-lists-tv";
+import { TURKISH_HOME_LISTS } from "./home-lists-turkish";
+import { EXTRA_HOME_LISTS } from "./home-lists-extra";
 
-export const HOME_LISTS: HomeListDef[] = [...MOVIE_HOME_LISTS, ...TV_HOME_LISTS];
+// Sıra sekmelerdeki şerit sırasını belirler: Türkçe listeler en başta.
+export const HOME_LISTS: HomeListDef[] = [
+  ...TURKISH_HOME_LISTS,
+  ...MOVIE_HOME_LISTS,
+  ...TV_HOME_LISTS,
+  ...EXTRA_HOME_LISTS,
+];
 
 export function getHomeListDef(id: string): HomeListDef | undefined {
   return HOME_LISTS.find((def) => def.id === id);
@@ -27,8 +35,9 @@ export function getHomeListDef(id: string): HomeListDef | undefined {
 
 /** İstemciye taşınan sade şerit tanımları (fonksiyon içermez). */
 export function homeSectionDefs(): HomeSectionDef[] {
-  return HOME_LISTS.map(({ id, eyebrow, title, mediaType, upcoming }) => ({
+  return HOME_LISTS.map(({ id, tabs, eyebrow, title, mediaType, upcoming }) => ({
     id,
+    tabs,
     eyebrow,
     title,
     mediaType,

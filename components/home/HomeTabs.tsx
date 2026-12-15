@@ -11,24 +11,26 @@ interface HomeTabsProps {
 }
 
 const TAB_ITEMS: { id: HomeTab; label: string }[] = [
+  { id: "turkish", label: "Öne Çıkanlar" },
   { id: "movie", label: "Filmler" },
   { id: "tv", label: "Diziler" },
 ];
 
 const TAB_URL: Record<HomeTab, string> = {
-  movie: "/",
+  turkish: "/",
+  movie: "/?sekme=movie",
   tv: "/?sekme=tv",
 };
 
 /**
- * Ana sayfa şeritlerini Filmler/Diziler sekmelerine ayırır.
+ * Ana sayfa şeritlerini Öne Çıkanlar (Türkçe) / Filmler / Diziler sekmelerine ayırır.
  * Sekme değişince URL güncellenir; yüklü şeritler önbellekten geri gelir.
- * Navbar üzerinden /?sekme=tv'ye istemci geçişinde bileşen yeniden mount
+ * Navbar üzerinden /?sekme=... istemci geçişinde bileşen yeniden mount
  * edilir (app/page.tsx key={initialTab}); böylece sekme her zaman URL ile uyumlu.
  */
 export function HomeTabs({ initialTab, sections }: HomeTabsProps) {
   const [tab, setTab] = useState<HomeTab>(initialTab);
-  const visible = sections.filter((section) => section.mediaType === tab);
+  const visible = sections.filter((section) => section.tabs.includes(tab));
 
   function changeTab(next: HomeTab) {
     setTab(next);

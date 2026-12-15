@@ -11,23 +11,17 @@ import {
   getTopRatedTv,
   getUpcomingMovies,
 } from "./tmdb/home";
+import type { MediaItem, TmdbListResponse } from "./tmdb/types";
 import type {
   HomeListDef,
+  HomeListPage,
   HomeListPreset,
   HomeSectionDef,
 } from "./home-list-types";
 import { MOVIE_HOME_LISTS } from "./home-lists-movie";
 import { TV_HOME_LISTS } from "./home-lists-tv";
-import { TURKISH_HOME_LISTS } from "./home-lists-turkish";
-import { EXTRA_HOME_LISTS } from "./home-lists-extra";
 
-// Sıra sekmelerdeki şerit sırasını belirler: Türkçe listeler en başta.
-export const HOME_LISTS: HomeListDef[] = [
-  ...TURKISH_HOME_LISTS,
-  ...MOVIE_HOME_LISTS,
-  ...TV_HOME_LISTS,
-  ...EXTRA_HOME_LISTS,
-];
+export const HOME_LISTS: HomeListDef[] = [...MOVIE_HOME_LISTS, ...TV_HOME_LISTS];
 
 export function getHomeListDef(id: string): HomeListDef | undefined {
   return HOME_LISTS.find((def) => def.id === id);
@@ -35,19 +29,19 @@ export function getHomeListDef(id: string): HomeListDef | undefined {
 
 /** İstemciye taşınan sade şerit tanımları (fonksiyon içermez). */
 export function homeSectionDefs(): HomeSectionDef[] {
-  return HOME_LISTS.map(({ id, tabs, eyebrow, title, mediaType, upcoming }) => ({
+  return HOME_LISTS.map(({ id, eyebrow, title, mediaType, tab, tabs, upcoming }) => ({
     id,
-    tabs,
     eyebrow,
     title,
     mediaType,
+    tabs: tabs ?? [tab],
     upcoming,
   }));
 }
 
 const PRESET_FETCHERS: Record<
   HomeListPreset,
-  () => Promise<import("./tmdb/types").MediaItem[]>
+  (page: number) => Promise<TmdbListResponse<MediaItem>>
 > = {
   now_playing: getNowPlayingMovies,
   popular_movies: getPopularMovies,
@@ -62,16 +56,25 @@ const PRESET_FETCHERS: Record<
 /**
  * Kayıttaki listeyi çeker: preset trending uç noktası ya da discover kombinasyonu.
  * Discover hataları yukarı fırlatılır; istemci şeritte "yeniden dene" görünür.
+ * Sayfa bilgisiyle döner; "tümünü gör" sayfası sonsuz kaydırmada bunu kullanır.
  */
 export async function getHomeListItems(
   id: string,
-  page: number
-): Promise<import("./tmdb/types").MediaItem[]> {
+  page = 1
+): Promise<HomeListPage> {
   const def = getHomeListDef(id);
   if (!def) throw new Error(`Bilinmeyen ana sayfa listesi: ${id}`);
 
-  if (def.preset) return PRESET_FETCHERS[def.preset]();
+  const data: TmdbListResponse<MediaItem> = def.preset
+    ? await PRESET_FETCHERS[def.preset](page)
+    : def.params
+      ? await fetchDiscoverList(def.mediaType, def.params, page)
+      : { page, results: [], total_pages: 0, total_results: 0 };
 
-  if (!def.params) return [];
-  return fetchDiscoverList(def.mediaType, def.params, page);
+  return {
+    results: data.results,
+    page: data.page,
+    totalPages: data.total_pages,
+    totalResults: data.total_results,
+  };
 }

@@ -1,0 +1,233 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PosterCard } from "@/components/ui/PosterCard";
+import { formatDateTr, yearOf } from "@/lib/format";
+import { getTmdbImageUrl } from "@/lib/tmdb/images";
+import type { MediaItem } from "@/lib/tmdb/types";
+import type { HomeListPage, HomeSectionDef } from "@/lib/home-list-types";
+
+const TV_BADGE = { label: "Dizi", className: "bg-sky-500/90 text-white" };
+const UPCOMING_BADGE = { label: "Yakında", className: "bg-emerald-500 text-white" };
+/** TMDB discover/trending uç noktalarının sayfa sınırı. */
+const MAX_PAGES = 500;
+
+function cardMeta(item: MediaItem, def: HomeSectionDef) {
+  const dateStr = item.release_date || item.first_air_date || "";
+  if (def.upcoming) {
+    return {
+      year: formatDateTr(dateStr) ?? "Tarih belirsiz",
+      href: `/movie/${item.id}`,
+      badge: UPCOMING_BADGE,
+      rating: undefined,
+    };
+  }
+  return {
+    year: yearOf(dateStr),
+    href: `/${def.mediaType}/${item.id}`,
+    badge: def.mediaType === "tv" ? TV_BADGE : undefined,
+    rating: item.vote_average,
+  };
+}
+
+/** Sayfalar arası tekrar eden öğeleri ayıklar (TMDB zaman zaman mükerrer döner). */
+function dedupe(results: MediaItem[], seen: Set<number>): MediaItem[] {
+  const fresh: MediaItem[] = [];
+  for (const item of results) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    fresh.push(item);
+  }
+  return fresh;
+}
+
+/** Poster ızgarası. */
+function ListGrid({ def, items }: { def: HomeSectionDef; items: MediaItem[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      {items.map((item) => {
+        const meta = cardMeta(item, def);
+        return (
+          <PosterCard
+            key={`${def.id}-${item.id}`}
+            href={meta.href}
+            title={item.title || item.name || "Başlıksız"}
+            year={meta.year}
+            rating={meta.rating}
+            posterUrl={getTmdbImageUrl(item.poster_path, "w500")}
+            badge={meta.badge}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** Yükleme / hata / liste sonu bildirimleri. */
+function ListMessages({
+  loading,
+  error,
+  hasMore,
+  hasItems,
+  onRetry,
+}: {
+  loading: boolean;
+  error: string | null;
+  hasMore: boolean;
+  hasItems: boolean;
+  onRetry: () => void;
+}) {
+  if (error !== null) {
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-400">
+        <span className="text-rose-300">{error}</span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="cursor-pointer rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/60 hover:text-amber-300"
+        >
+          Yeniden dene
+        </button>
+      </div>
+    );
+  }
+  if (loading) {
+    return (
+      <p className="py-2 text-center text-sm text-zinc-500">
+        Daha fazla içerik yükleniyor…
+      </p>
+    );
+  }
+  if (!hasMore) {
+    return (
+      <p className="py-2 text-center text-xs text-zinc-500">
+        {hasItems ? "Listenin sonuna ulaşıldı." : "Bu listede gösterilecek içerik bulunamadı."}
+      </p>
+    );
+  }
+  return null;
+}
+
+/**
+ * "Tümünü gör" sayfasının sonsuz kaydırma durumu: sayfa sayfa çeker,
+ * bekçi öğesi görünüme yaklaşınca (800px erken tetikleme) sonraki sayfayı ister.
+ */
+function useInfiniteHomeList(def: HomeSectionDef, initial: HomeListPage | null) {
+  const [items, setItems] = useState<MediaItem[]>(initial?.results ?? []);
+  const [page, setPage] = useState(initial?.page ?? 0);
+  const [totalPages, setTotalPages] = useState(initial?.totalPages ?? 0);
+  const [totalResults, setTotalResults] = useState(initial?.totalResults ?? 0);
+  const [loading, setLoading] = useState(false);
+  // Sunucudaki ilk yükleme düştüyse kullanıcıya "yeniden dene" gösterilir.
+  const [error, setError] = useState<string | null>(
+    initial === null ? "İlk sayfa yüklenemedi." : null
+  );
+
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const loadingRef = useRef(false);
+  const seenIds = useRef<Set<number>>(
+    new Set((initial?.results ?? []).map((item) => item.id))
+  );
+
+  const loadPage = useCallback(
+    async (nextPage: number, replace = false) => {
+      if (loadingRef.current) return;
+      loadingRef.current = true;
+      try {
+        const response = await fetch(
+          `/home-list?list=${encodeURIComponent(def.id)}&page=${nextPage}`
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Liste isteği başarısız.");
+        }
+
+        const fresh = dedupe((data.results ?? []) as MediaItem[], seenIds.current);
+        setItems((prev) => (replace ? fresh : [...prev, ...fresh]));
+        setPage(data.page ?? nextPage);
+        setTotalPages(data.totalPages ?? 0);
+        setTotalResults(data.totalResults ?? 0);
+        setError(null);
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Liste yüklenirken hata oluştu."
+        );
+      } finally {
+        loadingRef.current = false;
+        setLoading(false);
+      }
+    },
+    [def.id]
+  );
+
+  const hasMore =
+    totalPages > 0 &&
+    page < Math.min(totalPages, MAX_PAGES) &&
+    error === null;
+
+  useEffect(() => {
+    const element = sentinelRef.current;
+    if (!element || !hasMore || loading) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          void loadPage(page + 1);
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasMore, loading, page, loadPage]);
+
+  return { items, page, totalResults, loading, error, hasMore, loadPage, sentinelRef };
+}
+
+interface ListAllClientProps {
+  def: HomeSectionDef;
+  /** Sunucuda çekilen 1. sayfa; sunucu isteği düşerse null gelir. */
+  initial: HomeListPage | null;
+}
+
+/** "Tümünü gör" sayfasının içerik ızgarası + sonsuz kaydırma. */
+export function ListAllClient({ def, initial }: ListAllClientProps) {
+  const { items, page, totalResults, loading, error, hasMore, loadPage, sentinelRef } =
+    useInfiniteHomeList(def, initial);
+
+  const retry = () => {
+    void loadPage(items.length === 0 ? 1 : page + 1, items.length === 0);
+  };
+
+  return (
+    <div className="space-y-8">
+      {totalResults > 0 && (
+        <p className="text-xs text-zinc-500">
+          {totalResults.toLocaleString("tr-TR")} içerik — aşağı kaydırdıkça
+          devamı yüklenir
+        </p>
+      )}
+
+      {items.length === 0 && error === null ? (
+        <p className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-6 text-center text-sm text-zinc-400">
+          Bu listede gösterilecek içerik bulunamadı.
+        </p>
+      ) : (
+        <ListGrid def={def} items={items} />
+      )}
+
+      <ListMessages
+        loading={loading}
+        error={error}
+        hasMore={hasMore}
+        hasItems={items.length > 0}
+        onRetry={retry}
+      />
+
+      {hasMore && <div ref={sentinelRef} aria-hidden className="h-px" />}
+    </div>
+  );
+}

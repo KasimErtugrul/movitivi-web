@@ -1,8 +1,7 @@
 // Ana sayfa şeritlerinin ortak tipleri ve tarih yardımcıları.
 // Sunucu tarafı registry (home-lists.ts) ile istemci şerit bileşeni paylaşır.
 
-// turkish: ana sayfa (Türkçe içerik); movie/tv: Filmler / Diziler sekmeleri.
-export type HomeTab = "turkish" | "movie" | "tv";
+export type HomeTab = "movie" | "tv" | "turkish";
 
 /** Mevcut trending uç noktalarını kullanan hazır listeler. */
 export type HomeListPreset =
@@ -18,8 +17,9 @@ export type HomeListPreset =
 export interface HomeListDef {
   /** /api/home-list?list= çağrısında kullanılan kararlı kimlik. */
   id: string;
-  /** Şeridin göründüğü sekmeler (Türkçe listeler hem ana sayfa hem film/dizi). */
-  tabs: HomeTab[];
+  tab: HomeTab;
+  /** Şeridin görüneceği sekmeler; tanımsızsa yalnızca `tab`. */
+  tabs?: HomeTab[];
   eyebrow: string;
   title: string;
   mediaType: "movie" | "tv";
@@ -33,11 +33,20 @@ export interface HomeListDef {
 /** İstemciye taşınabilen sade şerit tanımı (fonksiyon içermez). */
 export interface HomeSectionDef {
   id: string;
-  tabs: HomeTab[];
   eyebrow: string;
   title: string;
   mediaType: "movie" | "tv";
+  /** Şeridin görüneceği tüm sekmeler; homeSectionDefs doldurur. */
+  tabs: HomeTab[];
   upcoming?: boolean;
+}
+
+/** "Tümünü gör" sayfası ve şerit isteklerinin sayfalı sonucu. */
+export interface HomeListPage {
+  results: import("./tmdb/types").MediaItem[];
+  page: number;
+  totalPages: number;
+  totalResults: number;
 }
 
 export function isoDate(date: Date): string {

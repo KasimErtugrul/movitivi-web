@@ -1,11 +1,12 @@
 "use server";
 
 import { getHomeListDef, getHomeListItems } from "@/lib/home-lists";
-import type { MediaItem } from "@/lib/tmdb/types";
+import type { HomeListPage } from "@/lib/home-list-types";
 
 export interface HomeListResult {
   ok: boolean;
-  results?: MediaItem[];
+  /** Sayfalı liste verisi; başarılı isteklerde dolu gelir. */
+  data?: HomeListPage;
   error?: string;
 }
 
@@ -22,8 +23,8 @@ export async function fetchHomeList(
   }
 
   try {
-    const results = await getHomeListItems(id, page);
-    return { ok: true, results };
+    const data = await getHomeListItems(id, page);
+    return { ok: true, data };
   } catch (error) {
     return {
       ok: false,

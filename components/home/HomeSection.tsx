@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ScrollRow } from "@/components/ui/ScrollRow";
@@ -65,7 +66,7 @@ export function HomeSection({ def }: { def: HomeSectionDef }) {
       if (!result.ok) {
         throw new Error(result.error || "Liste isteği başarısız.");
       }
-      const results = result.results ?? [];
+      const results = result.data?.results ?? [];
       listCache.set(def.id, results);
       setItems(results);
     } catch (cause) {
@@ -98,7 +99,20 @@ export function HomeSection({ def }: { def: HomeSectionDef }) {
 
   return (
     <section ref={wrapperRef} className="space-y-5">
-      <SectionHeading eyebrow={def.eyebrow} title={def.title} />
+      <SectionHeading
+        eyebrow={def.eyebrow}
+        title={def.title}
+        aside={
+          items !== null && items.length > 0 ? (
+            <Link
+              href={`/liste/${def.id}`}
+              className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/60 hover:text-amber-300"
+            >
+              Tümünü gör →
+            </Link>
+          ) : undefined
+        }
+      />
       {items === null ? (
         error ? (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-400">

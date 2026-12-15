@@ -15,11 +15,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     searchParams,
   ]);
   const initialTab: HomeTab =
-    params.sekme === "tv" ? "tv" : params.sekme === "movie" ? "movie" : "turkish";
+    params.sekme === "tv"
+      ? "tv"
+      : params.sekme === "turkish"
+        ? "turkish"
+        : "movie";
 
   return (
     <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">
-      <HomeHero items={nowPlaying.slice(0, 6)} />
+      <HomeHero items={nowPlaying.results.slice(0, 6)} />
 
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         {/* key: navbar üzerinden /?sekme=... geçişinde sekmeyi yeniden mount eder */}

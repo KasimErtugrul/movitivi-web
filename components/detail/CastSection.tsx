@@ -7,15 +7,26 @@ import { ScrollRow } from "@/components/ui/ScrollRow";
 
 const VISIBLE_CAST = 16;
 
-export function CastSection({ credits }: { credits?: Credits }) {
+interface CastSectionProps {
+  credits?: Credits;
+  /** Bölüm sayfasında "Konuk Oyuncular" gibi farklı başlıklar için. */
+  eyebrow?: string;
+  title?: string;
+}
+
+export function CastSection({
+  credits,
+  eyebrow = "Başroller & Kadro",
+  title = "Oyuncular",
+}: CastSectionProps) {
   const cast = credits?.cast ?? [];
   if (cast.length === 0) return null;
 
   return (
     <section className="space-y-5">
       <SectionHeading
-        eyebrow="Başroller & Kadro"
-        title="Oyuncular"
+        eyebrow={eyebrow}
+        title={title}
         aside={<span className="text-xs text-zinc-500">{cast.length} oyuncu</span>}
       />
       <ScrollRow itemClassName="w-36 sm:w-40">

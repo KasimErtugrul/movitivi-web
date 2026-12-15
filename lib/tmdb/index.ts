@@ -15,3 +15,5 @@ export * from "./person-types";
 export * from "./person";
 export * from "./season-types";
 export * from "./season";
+export * from "./episode-types";
+export * from "./episode";

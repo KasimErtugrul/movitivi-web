@@ -1,8 +1,8 @@
 import { SeasonEpisodes } from "@/components/season/SeasonEpisodes";
 import { SeasonHero } from "@/components/season/SeasonHero";
 import { SeasonMedia } from "@/components/season/SeasonMedia";
-import { seasonTitle } from "@/lib/season";
 import { getSeasonDetail, getTvLite } from "@/lib/tmdb";
+import { seasonTitle } from "@/lib/season";
 import type { Images } from "@/lib/tmdb/detail-types";
 import { notFound } from "next/navigation";
 
@@ -31,7 +31,7 @@ export default async function SeasonPage({ params }: SeasonPageProps) {
       <SeasonHero season={seasonDetail} showId={id} showName={show?.name} />
 
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
-        <SeasonEpisodes episodes={seasonDetail.episodes} />
+        <SeasonEpisodes episodes={seasonDetail.episodes} showId={id} />
         <SeasonMedia images={images} videos={seasonDetail.videos?.results} title={title} />
       </div>
 

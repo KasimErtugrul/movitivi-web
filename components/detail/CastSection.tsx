@@ -1,8 +1,9 @@
-import { ScrollRow } from "@/components/ui/ScrollRow";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import type { Credits } from "@/lib/tmdb/detail-types";
-import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import Image from "next/image";
+import Link from "next/link";
+import { getTmdbImageUrl } from "@/lib/tmdb/images";
+import type { Credits } from "@/lib/tmdb/detail-types";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 
 const VISIBLE_CAST = 16;
 
@@ -21,8 +22,9 @@ export function CastSection({ credits }: { credits?: Credits }) {
         {cast.slice(0, VISIBLE_CAST).map((actor) => {
           const profile = getTmdbImageUrl(actor.profile_path, "w342");
           return (
-            <div
+            <Link
               key={actor.credit_id || `${actor.id}-${actor.character}`}
+              href={`/person/${actor.id}`}
               className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-400/40 hover:bg-white/[0.06]"
             >
               <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-900">
@@ -48,7 +50,7 @@ export function CastSection({ credits }: { credits?: Credits }) {
                   <div className="mt-0.5 line-clamp-1 text-[11px] text-zinc-400">{actor.character}</div>
                 )}
               </div>
-            </div>
+            </Link>
           );
         })}
       </ScrollRow>

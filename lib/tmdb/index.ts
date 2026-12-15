@@ -13,3 +13,5 @@ export * from "./collection";
 export * from "./keyword";
 export * from "./person-types";
 export * from "./person";
+export * from "./season-types";
+export * from "./season";

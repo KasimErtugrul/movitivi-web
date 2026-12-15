@@ -110,3 +110,34 @@ export function groupCreditsByYear(
     .sort((a, b) => (a[0] === null ? 1 : b[0] === null ? -1 : b[0] - a[0]))
     .map(([year, items]) => ({ year, items }));
 }
+
+/** Kariyer rayı: yıl grupları eskiden yeniye; tarihsizler yolculuğun sonunda. */
+export function careerSegments(
+  credits: PersonCredit[]
+): { year: number | null; items: PersonCredit[] }[] {
+  const dated: { year: number | null; items: PersonCredit[] }[] = [];
+  const undated: { year: number | null; items: PersonCredit[] }[] = [];
+  for (const group of groupCreditsByYear(credits)) {
+    if (group.year === null) undated.push(group);
+    else dated.push(group);
+  }
+  return [...dated.reverse(), ...undated];
+}
+
+/** O yıl kişi kaç yaşındaydı (yıl ortası tahmini); bilinmiyorsa null. */
+export function ageInYear(birthday?: string | null, year?: number | null): number | null {
+  if (!birthday || !year) return null;
+  return ageAt(birthday, `${year}-07-01`);
+}
+
+/** "1999 → 2024" biçiminde kariyer aralığı; tarih yoksa null. */
+export function careerYearRange(credits: PersonCredit[]): string | null {
+  const years = credits
+    .map((credit) => (credit.date && /^\d{4}/.test(credit.date) ? Number(credit.date.slice(0, 4)) : null))
+    .filter((year): year is number => year !== null)
+    .sort((a, b) => a - b);
+  if (years.length === 0) return null;
+  const first = years[0];
+  const last = years[years.length - 1];
+  return first === last ? `${first}` : `${first} → ${last}`;
+}

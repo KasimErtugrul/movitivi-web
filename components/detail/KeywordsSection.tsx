@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { KeywordItem } from "@/lib/tmdb/detail-types";
 
 export function KeywordsSection({ keywords }: { keywords?: KeywordItem[] }) {
@@ -10,12 +11,13 @@ export function KeywordsSection({ keywords }: { keywords?: KeywordItem[] }) {
       </div>
       <div className="flex flex-wrap gap-2">
         {keywords.map((kw) => (
-          <span
+          <Link
             key={kw.id}
+            href={`/keyword/${kw.id}`}
             className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs text-zinc-300 transition hover:border-amber-400/40 hover:text-amber-300"
           >
             #{kw.name}
-          </span>
+          </Link>
         ))}
       </div>
     </section>

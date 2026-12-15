@@ -1,7 +1,8 @@
-import Image from "next/image";
-import { getTmdbImageUrl } from "@/lib/tmdb/images";
-import type { Credits } from "@/lib/tmdb/detail-types";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import type { Credits } from "@/lib/tmdb/detail-types";
+import { getTmdbImageUrl } from "@/lib/tmdb/images";
+import Image from "next/image";
 
 const VISIBLE_CAST = 16;
 
@@ -16,7 +17,7 @@ export function CastSection({ credits }: { credits?: Credits }) {
         title="Oyuncular"
         aside={<span className="text-xs text-zinc-500">{cast.length} oyuncu</span>}
       />
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+      <ScrollRow itemClassName="w-36 sm:w-40">
         {cast.slice(0, VISIBLE_CAST).map((actor) => {
           const profile = getTmdbImageUrl(actor.profile_path, "w342");
           return (
@@ -30,7 +31,7 @@ export function CastSection({ credits }: { credits?: Credits }) {
                     src={profile}
                     alt={actor.name}
                     fill
-                    sizes="(max-width: 640px) 50vw, 160px"
+                    sizes="160px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
@@ -50,7 +51,7 @@ export function CastSection({ credits }: { credits?: Credits }) {
             </div>
           );
         })}
-      </div>
+      </ScrollRow>
     </section>
   );
 }

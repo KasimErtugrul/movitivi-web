@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { pickBestTrailer } from "@/lib/media";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import type { MovieDetailModel } from "@/lib/tmdb/detail-types";
@@ -65,14 +64,7 @@ export function HeroSection({ media, title, onPlayTrailer }: HeroSectionProps) {
       {backdropUrl && <Backdrop url={backdropUrl} title={title} />}
 
       <div className="relative mx-auto flex max-w-7xl flex-col justify-between px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="animate-fade-up flex flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wider text-zinc-200 uppercase backdrop-blur-md transition-all hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-300"
-          >
-            <span className="transition-transform group-hover:-translate-x-1">←</span>
-            MoviTivi Keşfet
-          </Link>
+        <nav className="animate-fade-up flex items-center justify-end">
           <ExternalLinks media={media} />
         </nav>
 

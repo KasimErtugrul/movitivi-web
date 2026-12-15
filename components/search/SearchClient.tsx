@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { MultiSearchResponse, SearchType } from "@/lib/tmdb/types";
 import { FilterTabs } from "./FilterTabs";
 import { Pagination } from "./Pagination";
@@ -23,14 +22,7 @@ export function SearchClient(props: SearchClientProps) {
   return (
     <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="animate-fade-up flex flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wider text-zinc-200 uppercase backdrop-blur-md transition hover:border-amber-400/60 hover:text-amber-300"
-          >
-            <span className="transition-transform group-hover:-translate-x-1">←</span>
-            Ana Sayfa
-          </Link>
+        <div className="animate-fade-up flex flex-wrap items-center justify-end gap-4">
           <span className="text-xs font-bold tracking-widest text-amber-400 uppercase">
             MoviTivi Çoklu Arama
           </span>

@@ -161,22 +161,7 @@ export function HomeHero({ items }: HomeHeroProps) {
     <section className="relative min-h-[78vh] w-full overflow-hidden border-b border-white/10">
       <Backdrops items={items} index={safeIndex} />
 
-      <div className="relative mx-auto flex min-h-[78vh] w-full max-w-7xl flex-col justify-between px-4 py-8 sm:px-6 lg:px-8">
-        <nav className="animate-fade-up flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-xl font-black tracking-tight text-white"
-          >
-            Movi<span className="text-amber-400">Tivi</span>
-          </Link>
-          <Link
-            href="/search"
-            className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wider text-zinc-200 uppercase backdrop-blur-md transition-all hover:border-amber-400/60 hover:bg-amber-400/10 hover:text-amber-300"
-          >
-            🔍 Ara
-          </Link>
-        </nav>
-
+      <div className="relative mx-auto flex min-h-[78vh] w-full max-w-7xl flex-col justify-end px-4 py-8 sm:px-6 lg:px-8">
         <div className="animate-fade-up-1 pb-4">
           <HeroContent key={active.id} item={active} />
           <Dots count={count} active={safeIndex} onSelect={setIndex} />

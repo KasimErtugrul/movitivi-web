@@ -1,9 +1,9 @@
+import { ListAllClient } from "@/components/list/ListAllClient";
+import type { HomeSectionDef } from "@/lib/home-list-types";
+import { getHomeListDef, getHomeListItems } from "@/lib/home-lists";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ListAllClient } from "@/components/list/ListAllClient";
-import { getHomeListDef, getHomeListItems } from "@/lib/home-lists";
-import type { HomeSectionDef } from "@/lib/home-list-types";
 
 interface ListPageProps {
   params: Promise<{ id: string }>;
@@ -32,7 +32,7 @@ export default async function ListPage({ params }: ListPageProps) {
     eyebrow: def.eyebrow,
     title: def.title,
     mediaType: def.mediaType,
-    tabs: def.tabs ?? [def.tab],
+    tabs: def.tabs ?? (def.tab ? [def.tab] : []),
     upcoming: def.upcoming,
   };
 

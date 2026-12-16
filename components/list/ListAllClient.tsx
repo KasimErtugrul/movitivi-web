@@ -6,6 +6,8 @@ import { formatDateTr, yearOf } from "@/lib/format";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import type { MediaItem } from "@/lib/tmdb/types";
 import type { HomeListPage, HomeSectionDef } from "@/lib/home-list-types";
+import { readListCache, readListScroll, writeListCache, writeListScroll } from "./list-cache";
+import { ListMessages } from "./ListMessages";
 
 const TV_BADGE = { label: "Dizi", className: "bg-sky-500/90 text-white" };
 const UPCOMING_BADGE = { label: "Yakında", className: "bg-emerald-500 text-white" };
@@ -63,55 +65,15 @@ function ListGrid({ def, items }: { def: HomeSectionDef; items: MediaItem[] }) {
   );
 }
 
-/** Yükleme / hata / liste sonu bildirimleri. */
-function ListMessages({
-  loading,
-  error,
-  hasMore,
-  hasItems,
-  onRetry,
-}: {
-  loading: boolean;
-  error: string | null;
-  hasMore: boolean;
-  hasItems: boolean;
-  onRetry: () => void;
-}) {
-  if (error !== null) {
-    return (
-      <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-zinc-400">
-        <span className="text-rose-300">{error}</span>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="cursor-pointer rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/60 hover:text-amber-300"
-        >
-          Yeniden dene
-        </button>
-      </div>
-    );
-  }
-  if (loading) {
-    return (
-      <p className="py-2 text-center text-sm text-zinc-500">
-        Daha fazla içerik yükleniyor…
-      </p>
-    );
-  }
-  if (!hasMore) {
-    return (
-      <p className="py-2 text-center text-xs text-zinc-500">
-        {hasItems ? "Listenin sonuna ulaşıldı." : "Bu listede gösterilecek içerik bulunamadı."}
-      </p>
-    );
-  }
-  return null;
-}
-
 /**
  * "Tümünü gör" sayfasının sonsuz kaydırma durumu: sayfa sayfa çeker,
  * bekçi öğesi görünüme yaklaşınca (800px erken tetikleme) sonraki sayfayı ister.
+ *
+ * Film detayına gidip geri dönünce bileşen yeniden mount edilir ve state
+ * sıfırlanır; yüklenmiş sayfaların kaybolmaması için durum oturum
+ * önbelleğine (sessionStorage) yazılır ve geri dönüşte anında geri yüklenir.
  */
+
 function useInfiniteHomeList(def: HomeSectionDef, initial: HomeListPage | null) {
   const [items, setItems] = useState<MediaItem[]>(initial?.results ?? []);
   const [page, setPage] = useState(initial?.page ?? 0);
@@ -128,10 +90,20 @@ function useInfiniteHomeList(def: HomeSectionDef, initial: HomeListPage | null) 
   const seenIds = useRef<Set<number>>(
     new Set((initial?.results ?? []).map((item) => item.id))
   );
+  // Önbellek yazımı ve yarış durumu koruması için güncel kopyalar.
+  const itemsRef = useRef(items);
+  const pageRef = useRef(page);
+  useEffect(() => {
+    itemsRef.current = items;
+    pageRef.current = page;
+  }, [items, page]);
 
   const loadPage = useCallback(
     async (nextPage: number, replace = false) => {
       if (loadingRef.current) return;
+      // Geri yükleme ile eski bir sayfa isteği çakışırsa sayfa numarası
+      // gerilemesin (örn. 8. sayfadayken 2 yeniden istenmesin).
+      if (!replace && nextPage <= pageRef.current) return;
       loadingRef.current = true;
       try {
         const response = await fetch(
@@ -143,10 +115,21 @@ function useInfiniteHomeList(def: HomeSectionDef, initial: HomeListPage | null) 
         }
 
         const fresh = dedupe((data.results ?? []) as MediaItem[], seenIds.current);
-        setItems((prev) => (replace ? fresh : [...prev, ...fresh]));
-        setPage(data.page ?? nextPage);
-        setTotalPages(data.totalPages ?? 0);
-        setTotalResults(data.totalResults ?? 0);
+        const merged = replace ? fresh : [...itemsRef.current, ...fresh];
+        setItems(merged);
+        const loadedPage = data.page ?? nextPage;
+        const loadedTotalPages = data.totalPages ?? 0;
+        const loadedTotalResults = data.totalResults ?? 0;
+        setPage((prev) => (replace ? loadedPage : Math.max(prev, loadedPage)));
+        setTotalPages(loadedTotalPages);
+        setTotalResults(loadedTotalResults);
+        // Geri dönüşte kaldığı yerden devam edebilmesi için durumu sakla.
+        writeListCache(def.id, {
+          items: merged,
+          page: loadedPage,
+          totalPages: loadedTotalPages,
+          totalResults: loadedTotalResults,
+        });
         setError(null);
       } catch (cause) {
         setError(
@@ -166,6 +149,49 @@ function useInfiniteHomeList(def: HomeSectionDef, initial: HomeListPage | null) 
     totalPages > 0 &&
     page < Math.min(totalPages, MAX_PAGES) &&
     error === null;
+
+  // Kaydırma konumunu takip et: geri dönüşte aynı yere dönülebilsin.
+  useEffect(() => {
+    let queued = false;
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        writeListScroll(def.id, Math.round(window.scrollY));
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [def.id]);
+
+  // Geri dönüşte önbellekten geri yükle. Mount sonrası bir kare bekletilerek
+  // yapılır: hem SSR uyumu bozulmaz hem de ilk render etkilenmez.
+  useEffect(() => {
+    const cached = readListCache(def.id);
+    if (!cached) return;
+    const serverCount = initial?.results.length ?? 0;
+    if (cached.items.length <= serverCount && cached.page <= (initial?.page ?? 0)) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      seenIds.current = new Set(cached.items.map((item) => item.id));
+      itemsRef.current = cached.items;
+      pageRef.current = cached.page;
+      setItems(cached.items);
+      setPage(cached.page);
+      setTotalPages(cached.totalPages);
+      setTotalResults(cached.totalResults);
+      setError(null);
+      const savedScroll = readListScroll(def.id);
+      if (savedScroll > 0) {
+        // İçerik büyüdükten sonra konumu yeniden ayarla; Next.js'in kendi
+        // geri dönüş kaydırması kısa içerikte erken kalır.
+        requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [def.id, initial]);
 
   useEffect(() => {
     const element = sentinelRef.current;

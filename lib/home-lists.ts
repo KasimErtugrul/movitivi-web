@@ -34,7 +34,7 @@ export function homeSectionDefs(): HomeSectionDef[] {
     eyebrow,
     title,
     mediaType,
-    tabs: tabs ?? [tab],
+    tabs: tabs ?? (tab ? [tab] : []),
     upcoming,
   }));
 }

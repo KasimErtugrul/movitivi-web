@@ -1,6 +1,7 @@
 import { ListAllClient } from "@/components/list/ListAllClient";
 import type { HomeSectionDef } from "@/lib/home-list-types";
 import { getHomeListDef, getHomeListItems } from "@/lib/home-lists";
+import { SITE_NAME, buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,11 +15,18 @@ export async function generateMetadata({
 }: ListPageProps): Promise<Metadata> {
   const { id } = await params;
   const def = getHomeListDef(id);
-  if (!def) return { title: "Liste bulunamadı — MoviTivi" };
-  return {
-    title: `${def.title} — MoviTivi`,
-    description: `${def.eyebrow}: ${def.title} listesinin tamamı MoviTivi'de.`,
-  };
+  if (!def) {
+    return buildPageMetadata({
+      title: "Liste bulunamadı",
+      description: `Aradığınız liste ${SITE_NAME}'de bulunamadı.`,
+      path: `/liste/${id}`,
+    });
+  }
+  return buildPageMetadata({
+    title: `${def.title} — ${def.eyebrow}`,
+    description: `${def.eyebrow}: ${def.title} listesinin tamamı ${SITE_NAME}'de — puanlar, özetler ve sonsuz kaydırma ile keşfedin.`,
+    path: `/liste/${def.id}`,
+  });
 }
 
 /** Ana sayfa şeritlerinin tam listesi: /liste/popular-movies gibi. */

@@ -1,9 +1,32 @@
 import { HomeRow } from "@/components/home/HomeRow";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getKeyword, getKeywordMovies, getKeywordTv } from "@/lib/tmdb";
+import { breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 interface KeywordPageProps {
   params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: KeywordPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const keyword = await getKeyword(id).catch(() => null);
+  if (!keyword) {
+    return buildPageMetadata({
+      title: "Etiket bulunamadı",
+      description: "Aradığınız etiket MoviTivi'de bulunamadı.",
+      path: `/keyword/${id}`,
+    });
+  }
+
+  return buildPageMetadata({
+    title: `#${keyword.name} — Etiketli Filmler ve Diziler`,
+    description: `"${keyword.name}" etiketiyle işaretlenmiş filmler ve diziler MoviTivi'de: özetler, puanlar ve öneriler.`,
+    path: `/keyword/${keyword.id}`,
+  });
 }
 
 export default async function KeywordPage({ params }: KeywordPageProps) {
@@ -16,7 +39,14 @@ export default async function KeywordPage({ params }: KeywordPageProps) {
   const hasResults = movies.length > 0 || tvShows.length > 0;
 
   return (
-    <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Ana Sayfa", path: "/" },
+          { name: `#${keyword.name}`, path: `/keyword/${keyword.id}` },
+        ])}
+      />
+      <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">
       <header className="border-b border-white/10">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <span className="text-xs font-bold tracking-[0.25em] text-amber-400 uppercase">
@@ -59,8 +89,9 @@ export default async function KeywordPage({ params }: KeywordPageProps) {
           TMDB
         </a>{" "}
         — Bu site TMDB API hizmetini kullanır ancak TMDB tarafından onaylanmamıştır
-        veya sertifikalanmamıştır.
-      </footer>
-    </main>
+          veya sertifikalanmamıştır.
+        </footer>
+      </main>
+    </>
   );
 }

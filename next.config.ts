@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false, // teknoloji parmak izini azaltır (X-Powered-By başlığı)
   images: {
     remotePatterns: [
       {

@@ -17,7 +17,7 @@ export type HomeListPreset =
 export interface HomeListDef {
   /** /api/home-list?list= çağrısında kullanılan kararlı kimlik. */
   id: string;
-  tab: HomeTab;
+  tab?: HomeTab;
   /** Şeridin görüneceği sekmeler; tanımsızsa yalnızca `tab`. */
   tabs?: HomeTab[];
   eyebrow: string;

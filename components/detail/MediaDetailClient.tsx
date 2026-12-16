@@ -38,10 +38,7 @@ export function MediaDetailClient({ media, mediaType }: MediaDetailClientProps) 
 
       <div className="animate-fade-up-2 mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <OverviewSection media={media} />
-        <WatchProvidersSection
-          providers={media["watch/providers"]}
-          title={title}
-        />
+        <WatchProvidersSection providers={media["watch/providers"]} />
         {media.belongs_to_collection && (
           <CollectionBanner collection={media.belongs_to_collection} />
         )}

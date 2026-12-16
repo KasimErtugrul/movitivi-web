@@ -2,7 +2,8 @@ import { ListAllClient } from "@/components/list/ListAllClient";
 import type { HomeListDef, HomeSectionDef } from "@/lib/home-list-types";
 import { tabsOf } from "@/lib/home-list-types";
 import { getHomeListDef, getHomeListItems, parseKeywordListId } from "@/lib/home-lists";
-import { getKeyword } from "@/lib/tmdb";
+import { getCompany, getKeyword } from "@/lib/tmdb";
+import { parseCompanyListId } from "@/lib/home-lists";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,8 @@ interface ListPageProps {
 
 /**
  * Liste başlığını çözümler: kayıtlı listelerde tanım başlığı,
- * dinamik etiket listelerinde (keyword-<id>-movie|tv) etiket adıyla düzenlenir.
+ * dinamik etiket (keyword-<id>-movie|tv) ve şirket (company-<id>-movie|tv)
+ * listelerinde adıyla düzenlenir.
  */
 async function listHeading(
   id: string
@@ -22,14 +24,24 @@ async function listHeading(
   if (!def) return null;
 
   const keyword = parseKeywordListId(id);
-  if (!keyword) return { def, eyebrow: def.eyebrow, title: def.title };
+  if (keyword) {
+    const kw = await getKeyword(keyword.keywordId).catch(() => null);
+    const kind = keyword.mediaType === "tv" ? "Diziler" : "Filmler";
+    return {
+      def,
+      eyebrow: "Etiket",
+      title: kw ? `"${kw.name}" Etiketli ${kind}` : def.title,
+    };
+  }
 
-  const kw = await getKeyword(keyword.keywordId).catch(() => null);
-  const kind = keyword.mediaType === "tv" ? "Diziler" : "Filmler";
+  const company = parseCompanyListId(id);
+  if (!company) return { def, eyebrow: def.eyebrow, title: def.title };
+
+  const co = await getCompany(company.companyId).catch(() => null);
   return {
     def,
-    eyebrow: "Etiket",
-    title: kw ? `"${kw.name}" Etiketli ${kind}` : def.title,
+    eyebrow: "Yapım Şirketi",
+    title: co ? `${co.name} Yapımları` : def.title,
   };
 }
 

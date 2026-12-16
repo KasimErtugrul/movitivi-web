@@ -31,10 +31,11 @@ export function SearchClient(props: SearchClientProps) {
         <section className="animate-fade-up-1 mt-8 space-y-5">
           <div>
             <h1 className="bg-gradient-to-br from-white via-zinc-100 to-zinc-400 bg-clip-text text-3xl font-black tracking-tight text-transparent sm:text-5xl">
-              Film, Dizi ve Oyuncu Ara
+              Film, Dizi ve Daha Fazlası Ara
             </h1>
             <p className="mt-2 text-sm text-zinc-400 sm:text-base">
-              TMDB veritabanında tek aramada filmleri, dizileri ve oyuncuları keşfet.
+              TMDB veritabanında filmleri, dizileri, oyuncuları, koleksiyonları,
+              yapım şirketlerini ve etiketleri keşfet.
             </p>
           </div>
 

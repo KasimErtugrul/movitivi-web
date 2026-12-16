@@ -36,22 +36,51 @@ export function parseKeywordListId(
   return { keywordId: match[1], mediaType: match[2] as "movie" | "tv" };
 }
 
+/** /liste/company-<şirketId>-movie|tv biçimindeki dinamik şirket listeleri. */
+const COMPANY_LIST_RE = /^company-(\d+)-(movie|tv)$/;
+
+/** Şirket listesi id'sini ayrıştırır; desen uymazsa null döner. */
+export function parseCompanyListId(
+  id: string
+): { companyId: string; mediaType: "movie" | "tv" } | null {
+  const match = COMPANY_LIST_RE.exec(id);
+  if (!match) return null;
+  return { companyId: match[1], mediaType: match[2] as "movie" | "tv" };
+}
+
 export function getHomeListDef(id: string): HomeListDef | undefined {
   const staticDef = HOME_LISTS.find((def) => def.id === id);
   if (staticDef) return staticDef;
 
   // Etiket sayfalarındaki şeritler: id'den dinamik discover listesi türetilir.
   const keyword = parseKeywordListId(id);
-  if (!keyword) return undefined;
+  if (keyword) {
+    return {
+      id,
+      tab: keyword.mediaType === "tv" ? "tv" : "movie",
+      eyebrow: "Etiket",
+      title:
+        keyword.mediaType === "tv" ? "Etiketli Diziler" : "Etiketli Filmler",
+      mediaType: keyword.mediaType,
+      params: {
+        with_keywords: keyword.keywordId,
+        include_adult: "false",
+        sort_by: "popularity.desc",
+      },
+    };
+  }
+
+  // Arama sayfasından gelen şirket şeritleri: aynı desenle with_companies.
+  const company = parseCompanyListId(id);
+  if (!company) return undefined;
   return {
     id,
-    tab: keyword.mediaType === "tv" ? "tv" : "movie",
-    eyebrow: "Etiket",
-    title:
-      keyword.mediaType === "tv" ? "Etiketli Diziler" : "Etiketli Filmler",
-    mediaType: keyword.mediaType,
+    tab: company.mediaType === "tv" ? "tv" : "movie",
+    eyebrow: "Yapım Şirketi",
+    title: "Şirket Yapımları",
+    mediaType: company.mediaType,
     params: {
-      with_keywords: keyword.keywordId,
+      with_companies: company.companyId,
       include_adult: "false",
       sort_by: "popularity.desc",
     },

@@ -124,3 +124,20 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Kariyer rayında kaydırmaya bağlı yıl göstergesinin yumuşak değişimi */
+@keyframes yearSwap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-year-swap {
+  animation: yearSwap 0.3s ease-out both;
+}
+

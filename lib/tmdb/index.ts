@@ -11,6 +11,7 @@ export * from "./tv-types";
 export * from "./tv";
 export * from "./collection-types";
 export * from "./collection";
+export * from "./company";
 export * from "./keyword";
 export * from "./person-types";
 export * from "./person";

@@ -6,7 +6,15 @@ import {
   type SearchType,
 } from "./types";
 
-const SEARCH_TYPES: readonly SearchType[] = ["all", "movie", "tv", "person"];
+const SEARCH_TYPES: readonly SearchType[] = [
+  "all",
+  "movie",
+  "tv",
+  "person",
+  "collection",
+  "company",
+  "keyword",
+];
 const RESULT_TYPES: readonly string[] = ["movie", "tv", "person"];
 const MAX_PAGE = 500;
 
@@ -20,6 +28,9 @@ export function parsePage(value: unknown): number {
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_PAGE) : 1;
 }
+
+/** Koleksiyon/şirket/etiket uçlarında include_adult parametresi yoktur. */
+const ADULT_PARAM_TYPES: readonly SearchType[] = ["movie", "tv", "person", "all"];
 
 function endpointFor(type: SearchType): string {
   return type === "all" ? "/search/multi" : `/search/${type}`;
@@ -38,8 +49,11 @@ export async function searchMedia(
   const trimmed = query.trim();
   if (!trimmed) return EMPTY_SEARCH_RESPONSE;
 
+  const adultParam = ADULT_PARAM_TYPES.includes(type)
+    ? "&include_adult=false"
+    : "";
   const data = await fetchTmdb<MultiSearchResponse>(
-    `${endpointFor(type)}?query=${encodeURIComponent(trimmed)}&include_adult=false&page=${parsePage(page)}`,
+    `${endpointFor(type)}?query=${encodeURIComponent(trimmed)}${adultParam}&page=${parsePage(page)}`,
     { revalidate: 600 }
   );
 

@@ -33,11 +33,18 @@ export interface KnownForItem {
   media_type?: "movie" | "tv";
 }
 
-export type SearchType = "all" | "movie" | "tv" | "person";
+export type SearchType =
+  | "all"
+  | "movie"
+  | "tv"
+  | "person"
+  | "collection"
+  | "company"
+  | "keyword";
 
 export interface MultiSearchResult {
   id: number;
-  media_type: "movie" | "tv" | "person";
+  media_type: "movie" | "tv" | "person" | "collection" | "company" | "keyword";
   title?: string;
   original_title?: string;
   name?: string;
@@ -46,6 +53,10 @@ export interface MultiSearchResult {
   poster_path?: string | null;
   backdrop_path?: string | null;
   profile_path?: string | null;
+  /** Şirket arama sonucunda gelir. */
+  logo_path?: string | null;
+  /** Şirket arama sonucunda ülke kodu (ör. "TR") gelir. */
+  origin_country?: string;
   vote_average?: number;
   popularity?: number;
   release_date?: string;

@@ -19,14 +19,14 @@ export async function generateMetadata({
   const params = await searchParams;
   const q = (params.q ?? "").trim();
 
-  return buildPageMetadata({
-    title: q ? `"${q}" — Arama Sonuçları` : "Film ve Dizi Ara",
-    description: q
-      ? `"${q}" için film, dizi ve kişi arama sonuçları MoviTivi'de.`
-      : "Film, dizi ve oyuncu araması yapın; sonuçları türlere ve sayfalara göre gezinin.",
-    path: "/search",
-    noIndex: true,
-  });
+    return buildPageMetadata({
+      title: q ? `"${q}" — Arama Sonuçları` : "Film ve Dizi Ara",
+      description: q
+        ? `"${q}" için film, dizi, kişi, koleksiyon, şirket ve etiket arama sonuçları MoviTivi'de.`
+        : "Film, dizi, oyuncu, koleksiyon, yapım şirketi ve etiket araması yapın; sonuçları kategorilere ve sayfalara göre gezinin.",
+      path: "/search",
+      noIndex: true,
+    });
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {

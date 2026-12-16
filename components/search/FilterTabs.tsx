@@ -7,6 +7,9 @@ const TABS: { id: SearchType; label: string }[] = [
   { id: "movie", label: "Filmler" },
   { id: "tv", label: "Diziler" },
   { id: "person", label: "Kişiler" },
+  { id: "collection", label: "Koleksiyonlar" },
+  { id: "company", label: "Şirketler" },
+  { id: "keyword", label: "Etiketler" },
 ];
 
 interface FilterTabsProps {

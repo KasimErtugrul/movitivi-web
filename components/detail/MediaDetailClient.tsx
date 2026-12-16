@@ -4,9 +4,9 @@ import { useCallback, useState } from "react";
 import type { MovieDetailModel } from "@/lib/tmdb/detail-types";
 import { CastSection } from "./CastSection";
 import { CollectionBanner } from "./CollectionBanner";
-import { GallerySection } from "./GallerySection";
+import { GallerySection, galleryImagePaths } from "./GallerySection";
 import { HeroSection } from "./HeroSection";
-import { ImageLightbox } from "./ImageLightbox";
+import { GalleryLightbox } from "./GalleryLightbox";
 import { KeywordsSection } from "./KeywordsSection";
 import { OverviewSection } from "./OverviewSection";
 import { RelatedSection } from "./RelatedSection";
@@ -25,7 +25,7 @@ interface MediaDetailClientProps {
  */
 export function MediaDetailClient({ media, mediaType }: MediaDetailClientProps) {
   const [video, setVideo] = useState<{ key: string; name: string } | null>(null);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const closeVideo = useCallback(() => setVideo(null), []);
   const closeLightbox = useCallback(() => setLightbox(null), []);
 
@@ -50,7 +50,7 @@ export function MediaDetailClient({ media, mediaType }: MediaDetailClientProps) 
       </div>
 
       <TrailerModal videoKey={video?.key ?? null} title={video?.name ?? title} onClose={closeVideo} />
-      <ImageLightbox filePath={lightbox} alt={title} onClose={closeLightbox} />
+      <GalleryLightbox filePaths={galleryImagePaths(media.images)} index={lightbox} alt={title} onNavigate={setLightbox} onClose={closeLightbox} />
     </main>
   );
 }

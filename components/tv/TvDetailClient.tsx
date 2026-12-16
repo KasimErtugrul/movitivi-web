@@ -3,8 +3,8 @@
 import { useCallback, useState } from "react";
 import type { TvDetailModel } from "@/lib/tmdb/tv-types";
 import { CastSection } from "@/components/detail/CastSection";
-import { GallerySection } from "@/components/detail/GallerySection";
-import { ImageLightbox } from "@/components/detail/ImageLightbox";
+import { GallerySection, galleryImagePaths } from "@/components/detail/GallerySection";
+import { GalleryLightbox } from "@/components/detail/GalleryLightbox";
 import { KeywordsSection } from "@/components/detail/KeywordsSection";
 import { RelatedSection } from "@/components/detail/RelatedSection";
 import { TrailerModal } from "@/components/detail/TrailerModal";
@@ -24,7 +24,7 @@ interface TvDetailClientProps {
  */
 export function TvDetailClient({ show }: TvDetailClientProps) {
   const [video, setVideo] = useState<{ key: string; name: string } | null>(null);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const closeVideo = useCallback(() => setVideo(null), []);
   const closeLightbox = useCallback(() => setLightbox(null), []);
 
@@ -56,7 +56,7 @@ export function TvDetailClient({ show }: TvDetailClientProps) {
         title={video?.name ?? title}
         onClose={closeVideo}
       />
-      <ImageLightbox filePath={lightbox} alt={title} onClose={closeLightbox} />
+      <GalleryLightbox filePaths={galleryImagePaths(show.images)} index={lightbox} alt={title} onNavigate={setLightbox} onClose={closeLightbox} />
     </main>
   );
 }

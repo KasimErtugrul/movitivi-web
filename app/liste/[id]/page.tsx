@@ -1,7 +1,8 @@
 import { ListAllClient } from "@/components/list/ListAllClient";
-import type { HomeSectionDef } from "@/lib/home-list-types";
-import { getHomeListDef, getHomeListItems } from "@/lib/home-lists";
-import { SITE_NAME, buildPageMetadata } from "@/lib/seo";
+import type { HomeListDef, HomeSectionDef } from "@/lib/home-list-types";
+import { tabsOf } from "@/lib/home-list-types";
+import { getHomeListDef, getHomeListItems, parseKeywordListId } from "@/lib/home-lists";
+import { getKeyword } from "@/lib/tmdb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,37 +11,54 @@ interface ListPageProps {
   params: Promise<{ id: string }>;
 }
 
+/**
+ * Liste başlığını çözümler: kayıtlı listelerde tanım başlığı,
+ * dinamik etiket listelerinde (keyword-<id>-movie|tv) etiket adıyla düzenlenir.
+ */
+async function listHeading(
+  id: string
+): Promise<{ def: HomeListDef; eyebrow: string; title: string } | null> {
+  const def = getHomeListDef(id);
+  if (!def) return null;
+
+  const keyword = parseKeywordListId(id);
+  if (!keyword) return { def, eyebrow: def.eyebrow, title: def.title };
+
+  const kw = await getKeyword(keyword.keywordId).catch(() => null);
+  const kind = keyword.mediaType === "tv" ? "Diziler" : "Filmler";
+  return {
+    def,
+    eyebrow: "Etiket",
+    title: kw ? `"${kw.name}" Etiketli ${kind}` : def.title,
+  };
+}
+
 export async function generateMetadata({
   params,
 }: ListPageProps): Promise<Metadata> {
   const { id } = await params;
-  const def = getHomeListDef(id);
-  if (!def) {
-    return buildPageMetadata({
-      title: "Liste bulunamadı",
-      description: `Aradığınız liste ${SITE_NAME}'de bulunamadı.`,
-      path: `/liste/${id}`,
-    });
-  }
-  return buildPageMetadata({
-    title: `${def.title} — ${def.eyebrow}`,
-    description: `${def.eyebrow}: ${def.title} listesinin tamamı ${SITE_NAME}'de — puanlar, özetler ve sonsuz kaydırma ile keşfedin.`,
-    path: `/liste/${def.id}`,
-  });
+  const heading = await listHeading(id);
+  if (!heading) return { title: "Liste bulunamadı — MoviTivi" };
+  // Layout başlık şablonu zaten "| MoviTivi" ekler; burada tekrarlanmaz.
+  return {
+    title: heading.title,
+    description: `${heading.eyebrow}: ${heading.title} listesinin tamamı MoviTivi'de.`,
+  };
 }
 
-/** Ana sayfa şeritlerinin tam listesi: /liste/popular-movies gibi. */
+/** Ana sayfa şeritlerinin ve etiket listelerinin tam listesi: /liste/popular-movies gibi. */
 export default async function ListPage({ params }: ListPageProps) {
   const { id } = await params;
-  const def = getHomeListDef(id);
-  if (!def) notFound();
+  const heading = await listHeading(id);
+  if (!heading) notFound();
+  const { def, eyebrow, title } = heading;
 
   const section: HomeSectionDef = {
     id: def.id,
-    eyebrow: def.eyebrow,
-    title: def.title,
+    eyebrow,
+    title,
     mediaType: def.mediaType,
-    tabs: def.tabs ?? (def.tab ? [def.tab] : []),
+    tabs: tabsOf(def),
     upcoming: def.upcoming,
   };
 
@@ -64,9 +82,9 @@ export default async function ListPage({ params }: ListPageProps) {
 
         <div className="mt-4">
           <span className="text-xs font-bold tracking-widest text-amber-400 uppercase">
-            {def.eyebrow}
+            {eyebrow}
           </span>
-          <h1 className="mt-1 text-3xl font-black text-white">{def.title}</h1>
+          <h1 className="mt-1 text-3xl font-black text-white">{title}</h1>
         </div>
 
         <div className="mt-8">

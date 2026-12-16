@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ScrollRow } from "@/components/ui/ScrollRow";
 import { PosterCard } from "@/components/ui/PosterCard";
@@ -13,6 +14,8 @@ interface HomeRowProps {
   mediaType?: "movie" | "tv";
   /** "Yakında" rozeti + tarih gösterimi için. */
   upcoming?: boolean;
+  /** Tanımlıysa başlığın sağında "Tümünü gör" linki gösterilir. */
+  allHref?: string;
 }
 
 const CARD_CLASS = "w-40 sm:w-44";
@@ -51,6 +54,7 @@ export function HomeRow({
   items,
   mediaType = "movie",
   upcoming = false,
+  allHref,
 }: HomeRowProps) {
   if (items.length === 0) return null;
 
@@ -59,7 +63,18 @@ export function HomeRow({
       <SectionHeading
         eyebrow={eyebrow}
         title={title}
-        aside={<span className="text-xs text-zinc-500">{items.length} yapım</span>}
+        aside={
+          allHref ? (
+            <Link
+              href={allHref}
+              className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/60 hover:text-amber-300"
+            >
+              Tümünü gör →
+            </Link>
+          ) : (
+            <span className="text-xs text-zinc-500">{items.length} yapım</span>
+          )
+        }
       />
       <ScrollRow itemClassName={CARD_CLASS}>
         {items.slice(0, 20).map((item) => {

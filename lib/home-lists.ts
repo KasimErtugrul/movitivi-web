@@ -18,24 +18,55 @@ import type {
   HomeListPreset,
   HomeSectionDef,
 } from "./home-list-types";
+import { tabsOf } from "./home-list-types";
 import { MOVIE_HOME_LISTS } from "./home-lists-movie";
 import { TV_HOME_LISTS } from "./home-lists-tv";
 
 export const HOME_LISTS: HomeListDef[] = [...MOVIE_HOME_LISTS, ...TV_HOME_LISTS];
 
+/** /liste/keyword-<etiketId>-movie|tv biçimindeki dinamik etiket listeleri. */
+const KEYWORD_LIST_RE = /^keyword-(\d+)-(movie|tv)$/;
+
+/** Etiket listesi id'sini ayrıştırır; desen uymazsa null döner. */
+export function parseKeywordListId(
+  id: string
+): { keywordId: string; mediaType: "movie" | "tv" } | null {
+  const match = KEYWORD_LIST_RE.exec(id);
+  if (!match) return null;
+  return { keywordId: match[1], mediaType: match[2] as "movie" | "tv" };
+}
+
 export function getHomeListDef(id: string): HomeListDef | undefined {
-  return HOME_LISTS.find((def) => def.id === id);
+  const staticDef = HOME_LISTS.find((def) => def.id === id);
+  if (staticDef) return staticDef;
+
+  // Etiket sayfalarındaki şeritler: id'den dinamik discover listesi türetilir.
+  const keyword = parseKeywordListId(id);
+  if (!keyword) return undefined;
+  return {
+    id,
+    tab: keyword.mediaType === "tv" ? "tv" : "movie",
+    eyebrow: "Etiket",
+    title:
+      keyword.mediaType === "tv" ? "Etiketli Diziler" : "Etiketli Filmler",
+    mediaType: keyword.mediaType,
+    params: {
+      with_keywords: keyword.keywordId,
+      include_adult: "false",
+      sort_by: "popularity.desc",
+    },
+  };
 }
 
 /** İstemciye taşınan sade şerit tanımları (fonksiyon içermez). */
 export function homeSectionDefs(): HomeSectionDef[] {
-  return HOME_LISTS.map(({ id, eyebrow, title, mediaType, tab, tabs, upcoming }) => ({
-    id,
-    eyebrow,
-    title,
-    mediaType,
-    tabs: tabs ?? (tab ? [tab] : []),
-    upcoming,
+  return HOME_LISTS.map((def) => ({
+    id: def.id,
+    eyebrow: def.eyebrow,
+    title: def.title,
+    mediaType: def.mediaType,
+    tabs: tabsOf(def),
+    upcoming: def.upcoming,
   }));
 }
 

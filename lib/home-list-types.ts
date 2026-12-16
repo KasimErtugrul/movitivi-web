@@ -17,8 +17,7 @@ export type HomeListPreset =
 export interface HomeListDef {
   /** /api/home-list?list= çağrısında kullanılan kararlı kimlik. */
   id: string;
-  /** Şeridin ana sekmesi; yalnızca `tabs` veriliyorsa tanımsız bırakılabilir. */
-  tab?: HomeTab;
+  tab: HomeTab;
   /** Şeridin görüneceği sekmeler; tanımsızsa yalnızca `tab`. */
   tabs?: HomeTab[];
   eyebrow: string;
@@ -40,6 +39,16 @@ export interface HomeSectionDef {
   /** Şeridin görüneceği tüm sekmeler; homeSectionDefs doldurur. */
   tabs: HomeTab[];
   upcoming?: boolean;
+}
+
+/**
+ * Şeridin görüneceği sekmeler: `tabs` tanımlıysa o; değilse `[tab]`.
+ * Parametre `tab`'ı opsiyonel kabul eder; böylece tab zorunlu ya da
+ * opsiyonel tanım varyantlarının hepsinde derlenir.
+ */
+export function tabsOf(def: { tab?: HomeTab; tabs?: HomeTab[] }): HomeTab[] {
+  if (def.tabs && def.tabs.length > 0) return def.tabs;
+  return def.tab ? [def.tab] : [];
 }
 
 /** "Tümünü gör" sayfası ve şerit isteklerinin sayfalı sonucu. */

@@ -9,6 +9,7 @@ import { KeywordsSection } from "@/components/detail/KeywordsSection";
 import { RelatedSection } from "@/components/detail/RelatedSection";
 import { TrailerModal } from "@/components/detail/TrailerModal";
 import { VideosSection } from "@/components/detail/VideosSection";
+import { WatchProvidersSection } from "@/components/detail/WatchProvidersSection";
 import { TvHero } from "./TvHero";
 import { TvOverviewSection } from "./TvOverviewSection";
 import { TvSeasonsSection } from "./TvSeasonsSection";
@@ -35,6 +36,10 @@ export function TvDetailClient({ show }: TvDetailClientProps) {
 
       <div className="animate-fade-up-2 mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <TvOverviewSection show={show} />
+        <WatchProvidersSection
+          providers={show["watch/providers"]}
+          title={title}
+        />
         <TvSeasonsSection seasons={show.seasons} showId={show.id} />
         <CastSection credits={show.credits} />
         <GallerySection images={show.images} title={title} onSelect={setLightbox} />

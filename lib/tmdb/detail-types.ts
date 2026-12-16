@@ -141,6 +141,9 @@ export interface WatchProviderCountry {
   flatrate?: WatchProviderItem[];
   rent?: WatchProviderItem[];
   buy?: WatchProviderItem[];
+  /** Reklam destekli seçenek; bazı ülkelerde döner (TMDB dokümanı). */
+  ads?: WatchProviderItem[];
+  free?: WatchProviderItem[];
 }
 
 export interface WatchProviders {

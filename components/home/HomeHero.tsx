@@ -158,10 +158,10 @@ export function HomeHero({ items }: HomeHeroProps) {
   const active = items[safeIndex];
 
   return (
-    <section className="relative min-h-[78vh] w-full overflow-hidden border-b border-white/10">
+    <section className="relative min-h-[78svh] w-full overflow-hidden border-b border-white/10">
       <Backdrops items={items} index={safeIndex} />
 
-      <div className="relative mx-auto flex min-h-[78vh] w-full max-w-7xl flex-col justify-end px-4 py-8 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex min-h-[78svh] w-full max-w-7xl flex-col justify-end px-4 py-8 sm:px-6 lg:px-8">
         <div className="animate-fade-up-1 pb-4">
           <HeroContent key={active.id} item={active} />
           <Dots count={count} active={safeIndex} onSelect={setIndex} />

@@ -12,6 +12,7 @@ import { OverviewSection } from "./OverviewSection";
 import { RelatedSection } from "./RelatedSection";
 import { TrailerModal } from "./TrailerModal";
 import { VideosSection } from "./VideosSection";
+import { WatchProvidersSection } from "./WatchProvidersSection";
 
 interface MediaDetailClientProps {
   media: MovieDetailModel;
@@ -37,6 +38,10 @@ export function MediaDetailClient({ media, mediaType }: MediaDetailClientProps) 
 
       <div className="animate-fade-up-2 mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <OverviewSection media={media} />
+        <WatchProvidersSection
+          providers={media["watch/providers"]}
+          title={title}
+        />
         {media.belongs_to_collection && (
           <CollectionBanner collection={media.belongs_to_collection} />
         )}

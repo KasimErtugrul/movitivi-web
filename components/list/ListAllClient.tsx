@@ -6,8 +6,9 @@ import { formatDateTr, yearOf } from "@/lib/format";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import type { MediaItem } from "@/lib/tmdb/types";
 import type { HomeListPage, HomeSectionDef } from "@/lib/home-list-types";
-import { readListCache, readListScroll, writeListCache, writeListScroll } from "./list-cache";
+import { writeListCache } from "./list-cache";
 import { ListMessages } from "./ListMessages";
+import { useListScrollRestore } from "./use-list-scroll-restore";
 
 const TV_BADGE = { label: "Dizi", className: "bg-sky-500/90 text-white" };
 const UPCOMING_BADGE = { label: "Yakında", className: "bg-emerald-500 text-white" };
@@ -150,48 +151,17 @@ function useInfiniteHomeList(def: HomeSectionDef, initial: HomeListPage | null) 
     page < Math.min(totalPages, MAX_PAGES) &&
     error === null;
 
-  // Kaydırma konumunu takip et: geri dönüşte aynı yere dönülebilsin.
-  useEffect(() => {
-    let queued = false;
-    const onScroll = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        writeListScroll(def.id, Math.round(window.scrollY));
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [def.id]);
-
-  // Geri dönüşte önbellekten geri yükle. Mount sonrası bir kare bekletilerek
-  // yapılır: hem SSR uyumu bozulmaz hem de ilk render etkilenmez.
-  useEffect(() => {
-    const cached = readListCache(def.id);
-    if (!cached) return;
-    const serverCount = initial?.results.length ?? 0;
-    if (cached.items.length <= serverCount && cached.page <= (initial?.page ?? 0)) {
-      return;
-    }
-    const frame = requestAnimationFrame(() => {
-      seenIds.current = new Set(cached.items.map((item) => item.id));
-      itemsRef.current = cached.items;
-      pageRef.current = cached.page;
-      setItems(cached.items);
-      setPage(cached.page);
-      setTotalPages(cached.totalPages);
-      setTotalResults(cached.totalResults);
-      setError(null);
-      const savedScroll = readListScroll(def.id);
-      if (savedScroll > 0) {
-        // İçerik büyüdükten sonra konumu yeniden ayarla; Next.js'in kendi
-        // geri dönüş kaydırması kısa içerikte erken kalır.
-        requestAnimationFrame(() => window.scrollTo(0, savedScroll));
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [def.id, initial]);
+  // Kaydırma takibi + geri dönüşte önbellekten geri yükleme (bkz. hook dosyası).
+  useListScrollRestore(def.id, initial, (cached) => {
+    seenIds.current = new Set(cached.items.map((item) => item.id));
+    itemsRef.current = cached.items;
+    pageRef.current = cached.page;
+    setItems(cached.items);
+    setPage(cached.page);
+    setTotalPages(cached.totalPages);
+    setTotalResults(cached.totalResults);
+    setError(null);
+  });
 
   useEffect(() => {
     const element = sentinelRef.current;

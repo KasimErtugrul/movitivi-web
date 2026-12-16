@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { PillTabs } from "@/components/ui/PillTabs";
 import { HomeSection } from "./HomeSection";
 import type { HomeSectionDef, HomeTab } from "@/lib/home-list-types";
 
@@ -10,46 +8,21 @@ interface HomeTabsProps {
   sections: HomeSectionDef[];
 }
 
-const TAB_ITEMS: { id: HomeTab; label: string }[] = [
-  { id: "movie", label: "Filmler" },
-  { id: "tv", label: "Diziler" },
-  { id: "turkish", label: "Yerli" },
-];
-
-const TAB_URL: Record<HomeTab, string> = {
-  movie: "/",
-  tv: "/?sekme=tv",
-  turkish: "/?sekme=turkish",
-};
-
 /**
- * Ana sayfa şeritlerini Filmler/Diziler/Yerli sekmelerine ayırır.
- * Sekme değişince URL güncellenir; yüklü şeritler önbellekten geri gelir.
- * Navbar üzerinden /?sekme=... geçişinde bileşen yeniden mount
- * edilir (app/page.tsx key={initialTab}); böylece sekme her zaman URL ile uyumlu.
+ * Ana sayfa şeritlerini URL'deki ?sekme=... parametresine göre gösterir.
+ * Sekme geçişi navbar üzerinden yapılır; app/page.tsx key={initialTab}
+ * sayesinde bileşen sekme değişiminde yeniden mount edilir.
  */
 export function HomeTabs({ initialTab, sections }: HomeTabsProps) {
-  const [tab, setTab] = useState<HomeTab>(initialTab);
-  const visible = sections.filter((section) => section.tabs.includes(tab));
-
-  function changeTab(next: HomeTab) {
-    setTab(next);
-    window.history.replaceState(null, "", TAB_URL[next]);
-  }
+  const visible = sections.filter((section) =>
+    section.tabs.includes(initialTab),
+  );
 
   return (
-    <div className="space-y-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-        <PillTabs tabs={TAB_ITEMS} active={tab} onChange={changeTab} />
-        <p className="text-xs text-zinc-500">
-          Şeritler aşağı kaydırdıkça yüklenir
-        </p>
-      </div>
-      <div className="space-y-16">
-        {visible.map((section) => (
-          <HomeSection key={section.id} def={section} />
-        ))}
-      </div>
+    <div className="space-y-16">
+      {visible.map((section) => (
+        <HomeSection key={section.id} def={section} />
+      ))}
     </div>
   );
 }

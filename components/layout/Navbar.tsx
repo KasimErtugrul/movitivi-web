@@ -8,7 +8,7 @@ const NAV_LINKS = [
   {
     href: "/",
     label: "Ana Sayfa",
-    match: (url: string) => url === "/" || url === "/?sekme=movie",
+    match: (url: string) => url === "/",
   },
   {
     href: "/?sekme=movie",

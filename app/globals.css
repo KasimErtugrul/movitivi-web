@@ -141,3 +141,43 @@ body {
   animation: yearSwap 0.3s ease-out both;
 }
 
+/* İstatistik grafikleri: yatay/dikey çubuk büyümesi ve halka çizim animasyonu */
+@keyframes growX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-grow-x {
+  transform-origin: left;
+  animation: growX 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes growY {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.animate-grow-y {
+  transform-origin: bottom;
+  animation: growY 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Halka grafikte dilimlerin sırayla çizilmesi (inline dasharray'e doğru animasyon) */
+@keyframes donutDraw {
+  from {
+    stroke-dasharray: 0 264;
+  }
+}
+
+.animate-draw {
+  animation: donutDraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+

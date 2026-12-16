@@ -76,7 +76,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
 
       <div className="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
         <PersonBiography biography={person.biography} />
-        <PersonTimeline credits={credits} birthday={person.birthday} />
+        <PersonTimeline personId={person.id} credits={credits} birthday={person.birthday} />
         <PersonGallery profiles={person.images?.profiles} name={person.name} />
       </div>
 

@@ -50,6 +50,16 @@ export interface PersonCredit {
   rating?: number;
   roles: string[];
   episodeCount?: number;
+  /** Kamera önü (cast) / arkası (crew); her ikisinde de varsa "both". */
+  kind: "cast" | "crew" | "both";
+  /** Oynadığı karakter adı (cast kayıtlarında); yoksa tanımsız. */
+  character?: string;
+  /** Kamera arkası görevleri (Yönetmen, Senaryo...). */
+  jobs: string[];
+  /** Kredi departmanları (Oyunculuk, Yönetmenlik...). */
+  departments: string[];
+  /** Yapımın tür id'leri; /lib/genres ile etikete çevrilir. */
+  genreIds: number[];
 }
 
 function creditTitle(raw: PersonCreditRaw): string {
@@ -63,37 +73,74 @@ function roleLabel(raw: PersonCreditRaw): string | null {
   return null;
 }
 
+function creditYear(date?: string): number | null {
+  return date && /^\d{4}/.test(date) ? Number(date.slice(0, 4)) : null;
+}
+
 /** Cast + crew kredilerini tek listeye indirger; aynı yapım tek satırda birleşir. */
 export function mergePersonCredits(
   cast?: PersonCreditRaw[],
   crew?: PersonCreditRaw[]
 ): PersonCredit[] {
   const map = new Map<string, PersonCredit>();
-  for (const raw of [...(cast ?? []), ...(crew ?? [])]) {
-    const mediaType: "movie" | "tv" = raw.media_type === "tv" ? "tv" : "movie";
-    const key = `${mediaType}-${raw.id}`;
-    const date = raw.release_date || raw.first_air_date || undefined;
-    const role = roleLabel(raw);
-    const existing = map.get(key);
-
-    if (existing) {
-      if (role && !existing.roles.includes(role)) existing.roles.push(role);
-      if (!existing.date && date) existing.date = date;
-      continue;
-    }
-
-    map.set(key, {
-      id: raw.id,
-      mediaType,
-      title: creditTitle(raw),
-      date,
-      posterPath: raw.poster_path,
-      rating: raw.vote_average,
-      roles: role ? [role] : [],
-      episodeCount: raw.episode_count,
-    });
-  }
+  for (const raw of cast ?? []) addCredit(map, raw, "cast");
+  for (const raw of crew ?? []) addCredit(map, raw, "crew");
   return [...map.values()];
+}
+
+/** Tek ham krediyi haritaya ekler; aynı yapımsa mevcut kaydı zenginleştirir. */
+function addCredit(
+  map: Map<string, PersonCredit>,
+  raw: PersonCreditRaw,
+  source: "cast" | "crew"
+): void {
+  const mediaType: "movie" | "tv" = raw.media_type === "tv" ? "tv" : "movie";
+  const key = `${mediaType}-${raw.id}`;
+  const date = raw.release_date || raw.first_air_date || undefined;
+  const role = roleLabel(raw);
+  const existing = map.get(key);
+
+  if (existing) {
+    if (role && !existing.roles.includes(role)) existing.roles.push(role);
+    if (!existing.date && date) existing.date = date;
+    existing.kind = existing.kind === source ? source : "both";
+    mergeDetail(existing, raw);
+    return;
+  }
+
+  map.set(key, {
+    id: raw.id,
+    mediaType,
+    title: creditTitle(raw),
+    date,
+    posterPath: raw.poster_path,
+    rating: raw.vote_average,
+    roles: role ? [role] : [],
+    episodeCount: raw.episode_count,
+    kind: source,
+    character: raw.character || undefined,
+    jobs: raw.job ? [raw.job] : [],
+    departments: raw.department ? [departmentLabel(raw.department)] : [],
+    genreIds: raw.genre_ids ?? [],
+  });
+}
+
+/** Karakter, görev ve tür bilgilerini var olan kayda işler. */
+function mergeDetail(existing: PersonCredit, raw: PersonCreditRaw): void {
+  if (raw.character && !existing.character) existing.character = raw.character;
+  if (raw.job && !existing.jobs.includes(raw.job)) existing.jobs.push(raw.job);
+  if (raw.department) {
+    const label = departmentLabel(raw.department);
+    if (!existing.departments.includes(label)) existing.departments.push(label);
+  }
+  for (const genreId of raw.genre_ids ?? []) {
+    if (!existing.genreIds.includes(genreId)) existing.genreIds.push(genreId);
+  }
+}
+
+/** Kredinin yılını döndürür; tarihsizse null. */
+export function yearOfCredit(credit: PersonCredit): number | null {
+  return creditYear(credit.date);
 }
 
 /** Kronoloji grupları: yıl bazlı, azalan sırada; tarihsizler sonda. */

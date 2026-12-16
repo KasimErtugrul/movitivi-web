@@ -20,6 +20,8 @@ export interface PersonCreditRaw {
   job?: string;
   department?: string;
   episode_count?: number;
+  /** combined_credits yanıtlarında gelir; tür etiketleri için kullanılır. */
+  genre_ids?: number[];
 }
 
 export interface PersonExternalIds {

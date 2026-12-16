@@ -1,66 +1,51 @@
-// Dinamik sitemap: statik rotalar + tüm liste sayfaları + TMDB'den popüler
-// film/dizi/kişi detayları. TMDB isteği düşerse statik rotalar yine üretilir.
 import type { MetadataRoute } from "next";
-import { homeSectionDefs } from "@/lib/home-lists";
-import { getPopularMovies, getPopularTv } from "@/lib/tmdb";
 import { fetchTmdb } from "@/lib/tmdb/client";
-import { siteUrl } from "@/lib/seo";
+import { HOME_LISTS } from "@/lib/home-lists";
+import { absoluteUrl } from "@/lib/site";
 
-export const revalidate = 86400; // günde bir kez tazelenir
-
-interface PopularPerson {
+interface PopularPage {
   results?: { id: number }[];
 }
 
+// Popüler film/dizi id'leri: sitemap'e detay sayfalarını ekler.
+// Build ortamında TMDB anahtarı yoksa statik sayfalarla yetinir.
+async function popularIds(kind: "movie" | "tv"): Promise<number[]> {
+  const pages = await Promise.allSettled(
+    [1, 2].map((page) =>
+      fetchTmdb<PopularPage>(`/${kind}/popular?page=${page}`, {
+        revalidate: 86_400,
+      })
+    )
+  );
+  return pages.flatMap((p) =>
+    p.status === "fulfilled" ? (p.value.results?.map((r) => r.id) ?? []) : []
+  );
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const entries: MetadataRoute.Sitemap = [
-    { url: siteUrl("/"), lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: siteUrl("/search"), lastModified: now, changeFrequency: "weekly", priority: 0.3 },
+  const [movieIds, tvIds] = await Promise.all([
+    popularIds("movie"),
+    popularIds("tv"),
+  ]);
+
+  const staticEntries: MetadataRoute.Sitemap = [
+    { url: absoluteUrl("/"), changeFrequency: "hourly", priority: 1 },
+    ...HOME_LISTS.map((def) => ({
+      url: absoluteUrl(`/liste/${def.id}`),
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
+    ...movieIds.map((id) => ({
+      url: absoluteUrl(`/movie/${id}`),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...tvIds.map((id) => ({
+      url: absoluteUrl(`/tv/${id}`),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
   ];
 
-  // Tüm "tümünü gör" listeleri (/liste/popular-movies vb.)
-  for (const section of homeSectionDefs()) {
-    entries.push({
-      url: siteUrl(`/liste/${section.id}`),
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 0.7,
-    });
-  }
-
-  // Popüler içeriklerin detay sayfaları (1. sayfa × film + dizi + kişi)
-  try {
-    const [movies, tvShows, persons] = await Promise.all([
-      getPopularMovies(1),
-      getPopularTv(1),
-      fetchTmdb<PopularPerson>("/person/popular").catch(() => ({} as PopularPerson)),
-    ]);
-
-    for (const item of movies.results) {
-      entries.push({
-        url: siteUrl(`/movie/${item.id}`),
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
-    }
-    for (const item of tvShows.results) {
-      entries.push({
-        url: siteUrl(`/tv/${item.id}`),
-        changeFrequency: "weekly",
-        priority: 0.6,
-      });
-    }
-    for (const person of persons.results ?? []) {
-      entries.push({
-        url: siteUrl(`/person/${person.id}`),
-        changeFrequency: "weekly",
-        priority: 0.5,
-      });
-    }
-  } catch {
-    // TMDB erişilemezse statik rotalarla sitemap yine yayınlanır.
-  }
-
-  return entries;
+  return staticEntries;
 }

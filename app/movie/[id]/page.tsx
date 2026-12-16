@@ -1,50 +1,44 @@
-import { MediaDetailClient } from "@/components/detail/MediaDetailClient";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { getMovieFullDetail } from "@/lib/tmdb";
-import {
-  breadcrumbJsonLd,
-  buildPageMetadata,
-  movieJsonLd,
-  truncate,
-  yearOf,
-} from "@/lib/seo";
 import type { Metadata } from "next";
+import { MediaDetailClient } from "@/components/detail/MediaDetailClient";
+import { getMovieFullDetail } from "@/lib/tmdb";
+import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import { notFound } from "next/navigation";
 
 interface MoviePageProps {
   params: Promise<{ id: string }>;
 }
 
+// getMovieFullDetail aynı isteği yapar; Next fetch cache sayesinde
+// sayfa render'ıyla tek istek olarak dedupe edilir.
 export async function generateMetadata({
   params,
 }: MoviePageProps): Promise<Metadata> {
   const { id } = await params;
   const movie = await getMovieFullDetail(id).catch(() => null);
-  if (!movie) {
-    return buildPageMetadata({
-      title: "Film bulunamadı",
-      description: "Aradığınız film MoviTivi'de bulunamadı.",
-      path: `/movie/${id}`,
-    });
-  }
+  if (!movie) return { title: "Film bulunamadı" };
 
-  const title = movie.title ?? movie.original_title ?? "Film";
-  const year = yearOf(movie.release_date);
-  const description =
-    truncate(movie.overview, 160) ||
-    truncate(movie.tagline, 160) ||
-    `${title}${year ? ` (${year})` : ""} — puanı, fragmanı, oyuncu kadrosu ve benzer filmler MoviTivi'de.`;
+  const title = movie.title || movie.original_title || "Film";
+  const year = movie.release_date?.slice(0, 4);
+  const label = year ? `${title} (${year})` : title;
+  const description = movie.overview?.slice(0, 180) || undefined;
+  const poster = getTmdbImageUrl(movie.poster_path, "w780") ?? undefined;
 
-  return buildPageMetadata({
-    title: year ? `${title} (${year})` : title,
+  return {
+    title: label,
     description,
-    path: `/movie/${movie.id}`,
-    images: [
-      movie.backdrop_path ?? movie.poster_path ?? "",
-    ].filter(Boolean) as string[],
-    ogType: "video.movie",
-    publishedTime: movie.release_date,
-  });
+    alternates: { canonical: `/movie/${id}` },
+    openGraph: {
+      title: label,
+      description,
+      images: poster ? [poster] : undefined,
+      type: "video.movie",
+    },
+    twitter: {
+      title: label,
+      description,
+      images: poster ? [poster] : undefined,
+    },
+  };
 }
 
 export default async function MovieDetailPage({ params }: MoviePageProps) {
@@ -53,40 +47,34 @@ export default async function MovieDetailPage({ params }: MoviePageProps) {
   const movie = await getMovieFullDetail(id).catch(() => null);
   if (!movie) notFound();
 
-  const title = movie.title ?? movie.original_title ?? "Film";
-  const year = yearOf(movie.release_date);
-  const directors = (movie.credits?.crew ?? [])
-    .filter((member) => member.job === "Director")
-    .map((member) => member.name);
-  const trailerKey =
-    movie.videos?.results?.find(
-      (video) => video.type === "Trailer" && video.site === "YouTube"
-    )?.key ?? null;
+  const title = movie.title || movie.original_title || "Film";
+  const poster = getTmdbImageUrl(movie.poster_path, "w780");
+
+  // Google için yapısal veri: aramada puan ve posterle zengin sonuç.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Movie",
+    name: title,
+    image: poster,
+    description: movie.overview,
+    datePublished: movie.release_date,
+    ...(movie.vote_average && movie.vote_count
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: movie.vote_average.toFixed(1),
+            bestRating: "10",
+            ratingCount: movie.vote_count,
+          },
+        }
+      : {}),
+  };
 
   return (
     <>
-      <JsonLd
-        data={[
-          movieJsonLd({
-            id: movie.id,
-            title,
-            overview: movie.overview ?? movie.tagline,
-            posterPath: movie.poster_path,
-            backdropPath: movie.backdrop_path,
-            releaseDate: movie.release_date,
-            runtime: movie.runtime,
-            genres: movie.genres,
-            vote_average: movie.vote_average,
-            vote_count: movie.vote_count,
-            cast: movie.credits?.cast?.slice(0, 12),
-            directors,
-            trailerKey,
-          }),
-          breadcrumbJsonLd([
-            { name: "Ana Sayfa", path: "/" },
-            { name: year ? `${title} (${year})` : title, path: `/movie/${movie.id}` },
-          ]),
-        ]}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <MediaDetailClient media={movie} mediaType="movie" />
     </>

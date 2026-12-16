@@ -46,24 +46,16 @@ function sortProviders(items: WatchProviderItem[]): WatchProviderItem[] {
   );
 }
 
-// Öncelik: TR → US → veri içeren ilk ülke (Türk kullanıcı odaklı fallback).
+// Sadece Türkiye: TR verisi yoksa bölüm hiç gösterilmez (US/diğer ülkelere düşülmez).
 function pickCountry(providers: WatchProviders): WatchProviderCountry | null {
-  const results = providers.results ?? {};
-  const preferred = ["TR", "US"];
-  for (const code of preferred) {
-    const entry = results[code];
-    if (
-      entry &&
-      (entry.flatrate?.length || entry.rent?.length || entry.buy?.length || entry.ads?.length)
-    ) {
-      return entry;
-    }
+  const entry = providers.results?.["TR"];
+  if (
+    entry &&
+    (entry.flatrate?.length || entry.rent?.length || entry.buy?.length || entry.ads?.length)
+  ) {
+    return entry;
   }
-  const firstWithData = Object.values(results).find(
-    (entry) =>
-      entry.flatrate?.length || entry.rent?.length || entry.buy?.length || entry.ads?.length
-  );
-  return firstWithData ?? null;
+  return null;
 }
 
 function ProviderChip({

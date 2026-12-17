@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { mapSupabaseError } from "@/lib/supabase/errors";
 import { safeNext } from "@/lib/safe-next";
+import { SITE_URL } from "@/lib/site";
 import {
   CONSENT_MARKETING_VERSION,
   CONSENT_PRIVACY_VERSION,
@@ -22,14 +23,18 @@ export interface AuthResult {
 }
 
 async function requestOrigin(): Promise<string> {
+  // Canlıda (Vercel production) e-posta/OAuth dönüş adresi her zaman sitenin gerçek adresi olsun;
+  // böylece Supabase "Redirect URLs" listesindeki kayıtla birebir eşleşir.
+  if (process.env.VERCEL_ENV === "production") return SITE_URL;
   const h = await headers();
   const proto = h.get("x-forwarded-proto") ?? "http";
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   return `${proto}://${host}`;
 }
 
+// eslint-disable-next-line complexity -- kayıt akışı (KVKK onayları + doğrulamalar) bilinçli tek yerde
 export async function signUpAction(formData: FormData): Promise<AuthResult> {
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
 
@@ -56,6 +61,14 @@ export async function signUpAction(formData: FormData): Promise<AuthResult> {
 
   const supabase = await createSupabaseServerClient();
 
+  // Kullanıcı adı müsait mi? (profiller herkese açık okunur; trigger yine de çakışmayı güvenceye alır.)
+  const { data: taken } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("username", username)
+    .maybeSingle();
+  if (taken) return { ok: false, message: "Bu kullanıcı adı alınmış, başka bir tane dene." };
+
   // Kullanıcı adını meta alanlara yaz; trigger profili üretirken kullanır.
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -71,6 +84,11 @@ export async function signUpAction(formData: FormData): Promise<AuthResult> {
       return { ok: false, message: "Bu e-posta ile bir hesap zaten var. Giriş yapmayı dene." };
     }
     return { ok: false, message: mapSupabaseError(error) };
+  }
+
+  // E-posta doğrulaması açıkken mevcut bir adresle kayıt hata vermez; identities boş döner.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return { ok: false, message: "Bu e-posta ile bir hesap zaten var. Giriş yapmayı dene." };
   }
 
   // Onaylar kayda değer (e-posta doğrulaması kapalıysa zaten oturum açılmıştır;
@@ -110,7 +128,7 @@ export async function signUpAction(formData: FormData): Promise<AuthResult> {
 }
 
 export async function signInAction(formData: FormData): Promise<AuthResult> {
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { ok: false, message: "E-posta ve şifre gerekli." };
 
@@ -138,7 +156,7 @@ export async function signOutAction(): Promise<void> {
 }
 
 export async function requestPasswordResetAction(formData: FormData): Promise<AuthResult> {
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!email) return { ok: false, message: "E-posta adresi gerekli." };
 
   const supabase = await createSupabaseServerClient();

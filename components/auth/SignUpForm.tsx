@@ -19,8 +19,8 @@ export function SignUpForm() {
       <div className="space-y-3 rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-5 text-sm text-emerald-200">
         <p className="font-semibold">Neredeyse hazır!</p>
         <p>
-          E-posta doğrulaması açıksa, kutana gönderdiğimiz bağlantıya tıklayarak
-          hesabını doğrula. Doğrulamadan sonra giriş yapabilirsin.
+          Kutuna bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca hesabın
+          doğrulanır ve otomatik giriş yaparsın. Gelmediyse spam klasörüne de bak.
         </p>
         <Link
           href="/giris"

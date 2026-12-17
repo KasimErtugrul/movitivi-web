@@ -27,6 +27,7 @@ export async function postCommentAction(
   const { data, error } = await supabase
     .from("comments")
     .insert({
+      user_id: user.id,
       body: trimmed,
       title_id: titleId,
       parent_id: parentId,
@@ -127,6 +128,7 @@ export async function reportCommentAction(
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("comment_reports").insert({
     comment_id: commentId,
+    reporter_id: user.id,
     reason: reason as "spam" | "hakaret" | "kisisel_veri" | "telif" | "diger",
     details: details?.trim() || null,
   });

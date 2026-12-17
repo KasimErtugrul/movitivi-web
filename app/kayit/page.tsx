@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getServerUser } from "@/lib/supabase/server";
 import { SignUpForm } from "@/components/auth/SignUpForm";
 
 export const metadata = { title: "Üye Ol" };
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  if (await getServerUser()) redirect("/");
   return (
     <main className="flex min-h-[80vh] items-center justify-center bg-[#070709] px-4 py-12 text-zinc-100">
       <div className="w-full max-w-md space-y-6">

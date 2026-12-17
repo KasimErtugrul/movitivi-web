@@ -193,11 +193,11 @@ export type Database = {
         Row: ProfileRow;
         Insert: {
           id?: string;
-          username: string;
+          username?: string;
           display_name?: string | null;
           avatar_url?: string | null;
-          role: UserRole;
-          show_activity: boolean;
+          role?: UserRole;
+          show_activity?: boolean;
           comment_count?: number;
           created_at?: string;
         };
@@ -334,9 +334,9 @@ export type Database = {
           title_id?: number | null;
           user_id?: string | null;
           parent_id?: number | null;
-          body: string;
-          is_hidden: boolean;
-          is_pinned: boolean;
+          body?: string;
+          is_hidden?: boolean;
+          is_pinned?: boolean;
           like_count?: number;
           created_at?: string;
           username?: string | null;
@@ -368,11 +368,11 @@ export type Database = {
       user_titles: {
         Row: UserTitleRow;
         Insert: {
-          user_id: string;
-          title_id: number;
-          watched: boolean;
-          in_watchlist: boolean;
-          liked: boolean;
+          user_id?: string;
+          title_id?: number;
+          watched?: boolean;
+          in_watchlist?: boolean;
+          liked?: boolean;
           created_at?: string;
           updated_at?: string;
         };
@@ -391,10 +391,10 @@ export type Database = {
         Row: ConsentRow;
         Insert: {
           id?: number;
-          user_id: string;
-          consent_type: ConsentType;
-          version: string;
-          accepted: boolean;
+          user_id?: string;
+          consent_type?: ConsentType;
+          version?: string;
+          accepted?: boolean;
           created_at?: string;
         };
         Update: {
@@ -411,11 +411,11 @@ export type Database = {
         Row: CommentReportRow;
         Insert: {
           id?: number;
-          comment_id: number;
-          reporter_id: string;
-          reason: ReportReason;
+          comment_id?: number;
+          reporter_id?: string;
+          reason?: ReportReason;
           details?: string | null;
-          status: ReportStatus;
+          status?: ReportStatus;
           resolved_by?: string | null;
           resolved_at?: string | null;
           created_at?: string;

@@ -4,6 +4,7 @@
 // tam ekran modal ile karşılaşır; onay vermeden etkileşemez. Konsent kaydı RPC ile.
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 import {
   CONSENT_PRIVACY_VERSION,
   CONSENT_TERMS_VERSION,
@@ -20,6 +21,7 @@ export function ConsentGate() {
     const supabase = createSupabaseBrowserClient();
 
     const check = async () => {
+      if (!SUPABASE_READY) return;
       const {
         data: { user },
       } = await supabase.auth.getUser();

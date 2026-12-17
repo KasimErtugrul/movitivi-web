@@ -10,6 +10,7 @@ import {
   CONSENT_MARKETING_VERSION,
 } from "@/lib/community/format";
 import type { ProfileRow, ConsentRow } from "@/types/supabase";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 
 export function SettingsClient() {
   const router = useRouter();
@@ -25,6 +26,7 @@ export function SettingsClient() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
 
   const load = useCallback(async () => {
+    if (!SUPABASE_READY) return;
     const supabase = createSupabaseBrowserClient();
     const {
       data: { user },

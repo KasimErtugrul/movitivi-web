@@ -9,6 +9,7 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import { relativeTimeTr } from "@/lib/community/format";
 import type { RecommendationRow, TitleRow } from "@/types/supabase";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 
 interface MyRec extends RecommendationRow {
   titles: TitleRow | null;
@@ -27,6 +28,10 @@ export function MyRecommendations() {
 
   const load = useCallback(async () => {
     const supabase = createSupabaseBrowserClient();
+    if (!SUPABASE_READY) {
+      setLoading(false);
+      return;
+    }
     const {
       data: { user },
     } = await supabase.auth.getUser();

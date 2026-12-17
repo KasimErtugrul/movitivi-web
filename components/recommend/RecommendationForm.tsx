@@ -8,6 +8,7 @@ import { submitRecommendationAction } from "@/app/actions/community";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { getTmdbImageUrl } from "@/lib/tmdb/images";
 import type { MoodRow } from "@/types/supabase";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 
 interface SearchResult {
   id: number;
@@ -34,6 +35,7 @@ export function RecommendationForm({ loggedIn }: { loggedIn: boolean }) {
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (!SUPABASE_READY) return;
     const supabase = createSupabaseBrowserClient();
     void supabase
       .from("moods")

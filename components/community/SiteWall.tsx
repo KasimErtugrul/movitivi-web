@@ -9,6 +9,7 @@ import { CommentItem } from "./CommentItem";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { postCommentAction, likeCommentAction, deleteCommentAction, reportCommentAction } from "@/app/actions/community";
 import type { CommentRow } from "@/types/supabase";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 import { REPORT_REASONS } from "@/lib/community/format";
 
 interface WallProps {
@@ -29,6 +30,7 @@ export function SiteWall({ initialComments, limit = 30 }: WallProps) {
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     const sync = async () => {
+      if (!SUPABASE_READY) return;
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -50,6 +52,7 @@ export function SiteWall({ initialComments, limit = 30 }: WallProps) {
   }, []);
 
   const refresh = useCallback(async () => {
+    if (!SUPABASE_READY) return;
     try {
       const supabase = createSupabaseBrowserClient();
       const { data } = await supabase

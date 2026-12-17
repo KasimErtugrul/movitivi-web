@@ -29,6 +29,7 @@ import type {
   MoodRow,
 } from "@/types/supabase";
 import { REPORT_REASONS } from "@/lib/community/format";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 
 type PickRow = {
   id: number;
@@ -76,6 +77,7 @@ export function AdminPanel() {
 function useMoods() {
   const [moods, setMoods] = useState<MoodRow[]>([]);
   useEffect(() => {
+    if (!SUPABASE_READY) return;
     const supabase = createSupabaseBrowserClient();
     void supabase
       .from("moods")

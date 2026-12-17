@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { signOutAction } from "@/app/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { safeAvatarUrl } from "@/lib/community/format";
+import { SUPABASE_READY } from "@/lib/supabase/public";
 
 interface SessionInfo {
   username: string;
@@ -26,6 +27,11 @@ export function UserMenu() {
     const supabase = createSupabaseBrowserClient();
 
     const load = async () => {
+      if (!SUPABASE_READY) {
+        setSession(null);
+        setLoading(false);
+        return;
+      }
       const {
         data: { user },
       } = await supabase.auth.getUser();

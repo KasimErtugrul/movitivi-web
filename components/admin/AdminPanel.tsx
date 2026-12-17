@@ -285,7 +285,7 @@ function CuratedSection() {
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
   const [searchQ, setSearchQ] = useState("");
-  const [results, setResults] = useState<{ tmdb_id: number; media_type: "movie" | "tv"; title: string; year: string | null; poster_path: string | null }[]>([]);
+  const [results, setResults] = useState<{ tmdb_id: number; media_type: "movie" | "tv"; title: string; year: number | null; poster_path: string | null }[]>([]);
   const [newMood, setNewMood] = useState("");
   const [newNote, setNewNote] = useState("");
   const [newFeatured, setNewFeatured] = useState(false);

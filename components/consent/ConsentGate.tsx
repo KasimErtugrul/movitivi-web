@@ -1,0 +1,141 @@
+"use client";
+
+// KVKK "onay kapısı": girişli kullanıcı güncel privacy_notice + terms onayı yoksa
+// tam ekran modal ile karşılaşır; onay vermeden etkileşemez. Konsent kaydı RPC ile.
+import { useEffect, useState } from "react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import {
+  CONSENT_PRIVACY_VERSION,
+  CONSENT_TERMS_VERSION,
+} from "@/lib/community/format";
+
+export function ConsentGate() {
+  const [needsConsent, setNeedsConsent] = useState(false);
+  const [privacy, setPrivacy] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+
+    const check = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
+        .from("consents")
+        .select("consent_type, version, accepted")
+        .eq("user_id", user.id)
+        .in("consent_type", ["privacy_notice", "terms"]);
+
+      const rows = data ?? [];
+      const okPrivacy = rows.some(
+        (r) => r.consent_type === "privacy_notice" && r.version === CONSENT_PRIVACY_VERSION && r.accepted
+      );
+      const okTerms = rows.some(
+        (r) => r.consent_type === "terms" && r.version === CONSENT_TERMS_VERSION && r.accepted
+      );
+      if (!okPrivacy || !okTerms) setNeedsConsent(true);
+    };
+
+    void check();
+    const { data } = supabase.auth.onAuthStateChange(() => void check());
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (!needsConsent) return null;
+
+  const submit = async () => {
+    if (!privacy || !terms) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.rpc("record_consent", {
+        p_type: "privacy_notice",
+        p_version: CONSENT_PRIVACY_VERSION,
+        p_accepted: true,
+      });
+      await supabase.rpc("record_consent", {
+        p_type: "terms",
+        p_version: CONSENT_TERMS_VERSION,
+        p_accepted: true,
+      });
+      setNeedsConsent(false);
+    } catch (e) {
+      setError("Onay kaydedilemedi; sayfayı yenileyip tekrar dene.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-lg space-y-5 rounded-3xl border border-white/10 bg-[#101014] p-6 sm:p-8">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-amber-400 uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            KVKK Onayı
+          </div>
+          <h2 className="text-xl font-black text-white">Devam etmeden önce onayına ihtiyacımız var</h2>
+          <p className="text-sm leading-relaxed text-zinc-400">
+            Hesabını kullanmak için güncel metinleri bir kez onaylaman gerekiyor. Bu
+            kayıt KVKK gereği saklanır; herhangi bir etkileşim yapmadan önce alınır.
+          </p>
+        </div>
+
+        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-zinc-300">
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={privacy}
+              onChange={(e) => setPrivacy(e.target.checked)}
+              className="mt-1 accent-amber-400"
+            />
+            <span>
+              <a href="/kvkk-aydinlatma" target="_blank" className="font-semibold text-amber-300 underline">
+                Aydınlatma Metni
+              </a>
+              &apos;ni okudum; kişisel verilerimin işlenmesine onay veriyorum.
+            </span>
+          </label>
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              checked={terms}
+              onChange={(e) => setTerms(e.target.checked)}
+              className="mt-1 accent-amber-400"
+            />
+            <span>
+              <a href="/kullanim-kosullari" target="_blank" className="font-semibold text-amber-300 underline">
+                Kullanım Koşulları
+              </a>
+              &apos;nı kabul ediyorum.
+            </span>
+          </label>
+        </div>
+
+        {error && (
+          <p className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-2.5 text-sm text-rose-200">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={submit}
+          disabled={!privacy || !terms || busy}
+          className="w-full cursor-pointer rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 px-6 py-3 text-sm font-extrabold text-zinc-950 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {busy ? "Kaydediliyor…" : "Onaylıyor ve Devam Ediyorum"}
+        </button>
+        <p className="text-center text-[11px] text-zinc-500">
+          Metinleri reddedersen hesabını kullanmaya devam edemezsin; Ayarlar&apos;dan hesabını silebilirsin.
+        </p>
+      </div>
+    </div>
+  );
+}

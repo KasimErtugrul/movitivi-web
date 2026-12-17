@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { UserMenu } from "@/components/auth/UserMenu";
 
 const NAV_LINKS = [
   {
@@ -109,6 +110,8 @@ function NavbarInner() {
             Ara
           </button>
         </form>
+
+        <UserMenu />
 
         <button
           type="button"

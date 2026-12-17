@@ -5,9 +5,6 @@ import { createSupabasePublicClient, SUPABASE_READY } from "@/lib/supabase/publi
 
 export const COMMUNITY_REVALIDATE = 180; // sn — ana sayfa ve listeler için
 
-const CARD_COLS =
-  "id,tmdb_id,media_type,title,original_title,year,poster_path,view_count,comment_count,like_count,watched_count,watchlist_count,created_at,primary_mood_slug,primary_mood_name,views_today";
-
 /** titles TABLOSUNDA gerçekten var olan kolonlar (primary_mood_* ve views_today yalnızca v_title_cards view'ında var). */
 const TITLE_TABLE_COLS =
   "id,tmdb_id,media_type,title,original_title,year,poster_path,view_count,comment_count,like_count,watched_count,watchlist_count,created_at";
@@ -135,7 +132,7 @@ export async function getCuratedPicksByMood(slug: string, limit = 12) {
     .from("curated_picks")
     .select(
       `position,note,featured,
-       titles(${CARD_COLS.replace("primary_mood_slug,primary_mood_name,views_today", "")}),
+       titles(${TITLE_TABLE_COLS}),
        moods(slug,name)`
     )
     .eq("moods.slug", slug)
@@ -156,7 +153,11 @@ export interface FeaturedPickRow {
   moods: { slug: string; name: string; emoji: string | null };
 }
 
-/** Öne çıkan (featured) seçki — ana sayfa üstü. */
+/** Öne çıkan (featured) seçki — ana sayfa üstü.
+ * NOT: titles gömülmesinde titles TABLOSUNUN kolonları kullanılır (TITLE_TABLE_COLS);
+ * daha önce kolon listesi replace ile temizlenirken geride iki fazladan virgül kalıyor
+ * ve PostgREST PGRST100 parse hatası veriyordu — sorgu hiç sonuç döndüremiyordu.
+ */
 export async function getFeaturedPick() {
   if (!SUPABASE_READY) return null;
   const supabase = createSupabasePublicClient()!;
@@ -164,7 +165,7 @@ export async function getFeaturedPick() {
     .from("curated_picks")
     .select(
       `position,note,featured,
-       titles(${CARD_COLS.replace("primary_mood_slug,primary_mood_name,views_today", "")}),
+       titles(${TITLE_TABLE_COLS}),
        moods(slug,name,emoji)`
     )
     .eq("featured", true)

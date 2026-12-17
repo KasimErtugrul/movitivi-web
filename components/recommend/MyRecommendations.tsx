@@ -35,7 +35,7 @@ export function MyRecommendations() {
       .select("*, titles(id,tmdb_id,media_type,title,year,poster_path)")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
-    setRecs((data ?? []) as MyRec[]);
+    setRecs((data ?? []) as unknown as MyRec[]);
     setLoading(false);
   }, []);
 

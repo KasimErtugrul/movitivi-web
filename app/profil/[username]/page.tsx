@@ -83,7 +83,7 @@ export default async function ProfilePage({ params, searchParams }: ProfilePageP
       .eq(field, true)
       .order("updated_at", { ascending: false })
       .limit(48);
-    activityTitles = (data ?? []).map((r) => (r as { titles: TitleRow }).titles).filter(Boolean);
+    activityTitles = (data ?? []).map((r) => (r as unknown as { titles: TitleRow | null }).titles ?? null).filter(Boolean);
   }
 
   return (

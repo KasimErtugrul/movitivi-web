@@ -1,4 +1,4 @@
-// "Kaan'ın Tavsiyesi" tarzı topluluk ana sayfası (ISR: revalidate ana sayfada).
+// "Movitivi'ın Tavsiyesi" tarzı topluluk ana sayfası (ISR: revalidate ana sayfada).
 import Image from "next/image";
 import Link from "next/link";
 import { CommunityRow } from "./CommunityRow";
@@ -19,7 +19,7 @@ import { getTmdbImageUrl } from "@/lib/tmdb/images";
 const PLACEHOLDER = "/file.svg";
 const CARDS_PER_ROW = 12;
 
-export async function KaanHome() {
+export async function KasimHome() {
   const [featuredPick, moods, fresh, popular, liked, commented, community, wall, topMembers] =
     await Promise.all([
       getFeaturedPick(),
@@ -48,7 +48,7 @@ export async function KaanHome() {
         <div className="space-y-5 lg:col-span-7">
           <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/20 px-3.5 py-1.5 text-xs font-bold tracking-widest text-amber-300 ring-1 ring-amber-400/30 uppercase">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
-            Kaan&apos;ın Tavsiyesi
+            Movitivi&apos;ın Tavsiyesi
           </div>
           {featuredPick ? (
             <div className="flex flex-col gap-5 sm:flex-row">
@@ -91,7 +91,7 @@ export async function KaanHome() {
           ) : (
             <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 text-zinc-300">
               <h1 className="text-2xl font-black text-white sm:text-3xl">
-                Bu hafta Kaan henüz seçim yapmadı
+                Bu hafta Movitivi henüz seçim yapmadı
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                 Öne çıkan seçki admin panelinden eklendiğinde burada yayınlanır. Şimdilik

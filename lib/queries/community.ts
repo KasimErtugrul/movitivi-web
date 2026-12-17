@@ -8,6 +8,10 @@ export const COMMUNITY_REVALIDATE = 180; // sn — ana sayfa ve listeler için
 const CARD_COLS =
   "id,tmdb_id,media_type,title,original_title,year,poster_path,view_count,comment_count,like_count,watched_count,watchlist_count,created_at,primary_mood_slug,primary_mood_name,views_today";
 
+/** titles TABLOSUNDA gerçekten var olan kolonlar (primary_mood_* ve views_today yalnızca v_title_cards view'ında var). */
+const TITLE_TABLE_COLS =
+  "id,tmdb_id,media_type,title,original_title,year,poster_path,view_count,comment_count,like_count,watched_count,watchlist_count,created_at";
+
 /** Anahtar yoksa/Supabase erişilemezse boş veri döner; sayfa yine render olur. */
 export async function getCommunityRows(
   view: "v_title_cards" | "v_approved_recommendations",
@@ -69,30 +73,57 @@ export async function getMoodBySlug(slug: string): Promise<MoodRow | null> {
   return (data as MoodRow) ?? null;
 }
 
-/** Bir moda ait içerikler (title_moods üzerinden). */
+/** Bir moda ait içerikler (title_moods üzerinden).
+ * NOT: Tek sorguda `title_moods` üzerinden `titles.created_at` ile sıralama yapılamaz —
+ * PostgREST gömülü kolonla sıralamayı desteklemez ve `order=titles.created_at.desc`
+ * "column does not exist" hatası verir. Bu yüzden iki adımda çözülür:
+ * 1) moda bağlı title_id'ler (tek seviyeli gömülü filtre — destekleniyor),
+ * 2) titles tablosu üzerinde güvenli sıralama + sayfalama + exact count.
+ */
 export async function getTitleCardsByMood(slug: string, limit: number, offset = 0) {
   if (!SUPABASE_READY) return { items: [] as TitleCardRow[], total: 0 };
   const supabase = createSupabasePublicClient()!;
-  const { data, error, count } = await supabase
+
+  // 1) Moda bağlı title_id'ler + mod adı (tek seviyeli gömülü filtre).
+  const { data: links, error: linkError } = await supabase
     .from("title_moods")
-    .select(
-      `titles!inner(${CARD_COLS}, title_moods(moods(slug)))`,
-      { count: "exact" }
-    )
-    .eq("moods.slug", slug)
-    .order("titles.created_at", { ascending: false })
+    .select("title_id, moods(slug,name)")
+    .eq("moods.slug", slug);
+  if (linkError) return { items: [] as TitleCardRow[], total: 0 };
+
+  const moodByTitle = new Map<number, { slug: string; name: string }>();
+  for (const link of links ?? []) {
+    const row = link as unknown as { title_id: number; moods: { slug: string; name: string } | null };
+    if (row?.title_id && row.moods?.slug) {
+      moodByTitle.set(row.title_id, { slug: row.moods.slug, name: row.moods.name });
+    }
+  }
+  const titleIds = [...moodByTitle.keys()];
+  if (titleIds.length === 0) return { items: [] as TitleCardRow[], total: 0 };
+
+  // 2) Kart verisi — titles tablosunda sıralama/sayfalama güvenli; exact count tüm eşleşmeleri sayar.
+  const { data, error, count } = await supabase
+    .from("titles")
+    .select(TITLE_TABLE_COLS, { count: "exact" })
+    .in("id", titleIds)
+    .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) return { items: [] as TitleCardRow[], total: 0 };
-  const items = (data ?? []).map((row: { titles: unknown }) => {
-    const t = row.titles as Record<string, unknown> & { title_moods?: { moods?: { slug: string; name: string } }[] };
-    const moods = t.title_moods ?? [];
-    const primary = moods.find((m) => m.moods?.slug === slug);
+
+  const items = (data ?? []).map((row) => {
+    const t = row as unknown as Omit<
+      TitleCardRow,
+      "primary_mood_slug" | "primary_mood_name" | "views_today"
+    >;
+    const mood = moodByTitle.get(t.id) ?? null;
     return {
       ...t,
-      primary_mood_slug: primary?.moods?.slug ?? null,
-      primary_mood_name: primary?.moods?.name ?? null,
+      primary_mood_slug: mood?.slug ?? null,
+      primary_mood_name: mood?.name ?? null,
+      views_today: 0,
     } as unknown as TitleCardRow;
   });
+
   return { items, total: count ?? 0 };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
+import { useCallback, useActionState } from "react";
 import { signInAction, signInWithGoogleAction, type AuthResult } from "@/app/actions/auth";
-import { useActionState, useCallback } from "react";
 
 const initial: AuthResult = { ok: false };
 
@@ -9,6 +9,8 @@ export function SignInForm({ confirmError }: { confirmError?: boolean }) {
   const wrapped = useCallback((prev: AuthResult, fd: FormData) => signInAction(fd), []);
   const [state, action, pending] = useActionState(wrapped, initial);
 
+  // DİKKAT: iki form YANYANA olmalı; form içi form HTML'de geçersizdir ve
+  // Google butonu dış formu submit eder. En dış div, iki form kardeş durur.
   return (
     <div className="space-y-4">
       <form action={action} className="space-y-4">

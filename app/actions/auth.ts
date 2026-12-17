@@ -111,20 +111,19 @@ export async function signInAction(formData: FormData): Promise<AuthResult> {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    if (/invalid|not confirmed/i.test(error.message)) {
+    if (/not confirmed/i.test(error.message)) {
       return {
         ok: false,
-        message:
-          /not confirmed/i.test(error.message)
-            ? "E-posta adresin doğrulanmamış. Lütfen kutandaki doğrulama bağlantısına tıkla."
-            : "E-posta veya şifre hatalı.",
+        message: "E-posta adresin doğrulanmamış. Lütfen kutundaki doğrulama bağlantısına tıkla.",
       };
     }
     return { ok: false, message: "E-posta veya şifre hatalı." };
   }
 
   revalidatePath("/", "layout");
-  return { ok: true };
+  // KRİTİK: başarıda mutlaka yönlendir. redirect() bir NEXT_REDIRECT hatası fırlatır;
+  // try/catch içinde OLMAMALI. Bu satır yoksa oturum açılır ama sayfa hiç güncellenmez.
+  redirect("/");
 }
 
 export async function signOutAction(): Promise<void> {
@@ -153,6 +152,7 @@ export async function updatePasswordAction(formData: FormData): Promise<AuthResu
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { ok: false, message: mapSupabaseError(error) };
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

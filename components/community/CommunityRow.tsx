@@ -7,15 +7,15 @@ interface CommunityRowProps {
   title: string;
   eyebrow?: string;
   href?: string;
-  items: TitleCardRow[];
+  items?: TitleCardRow[];
   /** Sizden! satırı: onaylı tavsiyeler farklı alanlarla gelir. */
   recommendations?: ApprovedRecommendationRow[];
   emptyText?: string;
 }
 
 /** Topluluk şeridi: kart listesi + (varsa) "Tümünü gör" bağlantısı. */
-export function CommunityRow({ title, eyebrow, href, items, recommendations, emptyText }: CommunityRowProps) {
-  const hasItems = items.length > 0 || (recommendations?.length ?? 0) > 0;
+export function CommunityRow({ title, eyebrow = "", href, items, recommendations, emptyText }: CommunityRowProps) {
+  const hasItems = (items?.length ?? 0) > 0 || (recommendations?.length ?? 0) > 0;
   if (!hasItems) {
     return (
       <section className="space-y-4">
@@ -72,7 +72,7 @@ export function CommunityRow({ title, eyebrow, href, items, recommendations, emp
         </div>
       ) : (
         <div className="no-scrollbar -mx-1 flex gap-4 overflow-x-auto px-1 py-2">
-          {items.map((item) => (
+          {(items ?? []).map((item) => (
             <TitleCard key={item.id} item={item} />
           ))}
         </div>

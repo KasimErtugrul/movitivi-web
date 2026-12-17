@@ -79,11 +79,17 @@ function useMoods() {
   useEffect(() => {
     if (!SUPABASE_READY) return;
     const supabase = createSupabaseBrowserClient();
-    void supabase
-      .from("moods")
-      .select("id,slug,name,kind,description,emoji,color,sort_order,is_featured")
-      .order("sort_order")
-      .then(({ data }) => setMoods((data ?? []) as MoodRow[]));
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase
+        .from("moods")
+        .select("id,slug,name,kind,description,emoji,color,sort_order,is_featured")
+        .order("sort_order");
+      if (!cancelled) setMoods((data ?? []) as MoodRow[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
   return moods;
 }
@@ -372,7 +378,7 @@ function CuratedSection() {
           <input
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
-            placeholder="Kaan notu…"
+            placeholder="MoviTivi notu…"
             className="flex-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
           />
           <label className="flex items-center gap-1.5 text-xs text-zinc-300">

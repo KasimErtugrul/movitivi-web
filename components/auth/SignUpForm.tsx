@@ -44,7 +44,7 @@ export function SignUpForm() {
           required
           pattern="[a-z0-9_]{3,20}"
           title="3-20 karakter; sadece küçük harf, rakam ve alt çizgi"
-          placeholder="kaandemir"
+          placeholder="movitivifan"
           className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
         />
         <p className="mt-1 text-[11px] text-zinc-500">

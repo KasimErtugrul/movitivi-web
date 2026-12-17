@@ -1,6 +1,6 @@
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeTabs } from "@/components/home/HomeTabs";
-import { KaanHome } from "@/components/community/KaanHome";
+import { MovitiviHome } from "@/components/community/MovitiviHome";
 import { JsonLd } from "@/components/seo/JsonLd";
 import type { HomeTab } from "@/lib/home-list-types";
 import { homeSectionDefs } from "@/lib/home-lists";
@@ -49,11 +49,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     );
   }
 
-  // Varsayılan ana sayfa: "Kaan'ın Tavsiyesi" topluluk düzeni.
+  // Varsayılan ana sayfa: "MoviTivi Tavsiyesi" topluluk düzeni.
   return (
     <main className="min-h-screen bg-[#070709] text-zinc-100 selection:bg-amber-400 selection:text-zinc-950">
       <JsonLd data={websiteJsonLd()} />
-      <KaanHome />
+      <MovitiviHome />
     </main>
   );
 }

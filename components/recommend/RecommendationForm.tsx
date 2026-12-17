@@ -37,12 +37,18 @@ export function RecommendationForm({ loggedIn }: { loggedIn: boolean }) {
   useEffect(() => {
     if (!SUPABASE_READY) return;
     const supabase = createSupabaseBrowserClient();
-    void supabase
-      .from("moods")
-      .select("id,slug,name,kind,description,emoji,color,sort_order,is_featured")
-      .eq("kind", "mood")
-      .order("sort_order")
-      .then(({ data }) => setMoods((data ?? []) as MoodRow[]));
+    let cancelled = false;
+    void (async () => {
+      const { data } = await supabase
+        .from("moods")
+        .select("id,slug,name,kind,description,emoji,color,sort_order,is_featured")
+        .eq("kind", "mood")
+        .order("sort_order");
+      if (!cancelled) setMoods((data ?? []) as MoodRow[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const search = useCallback((q: string) => {

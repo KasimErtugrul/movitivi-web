@@ -3,6 +3,8 @@
 // KVKK "onay kapısı": girişli kullanıcı güncel privacy_notice + terms onayı yoksa
 // tam ekran modal ile karşılaşır; onay vermeden etkileşemez. Konsent kaydı RPC ile.
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { signOutAction } from "@/app/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SUPABASE_READY } from "@/lib/supabase/public";
 import {
@@ -10,7 +12,11 @@ import {
   CONSENT_TERMS_VERSION,
 } from "@/lib/community/format";
 
+// Onay verilmeden de okunabilmesi / kullanılabilmesi gereken sayfalar.
+const OPEN_PATHS = ["/kvkk-aydinlatma", "/kullanim-kosullari", "/gizlilik", "/cerez-politikasi", "/ayarlar"];
+
 export function ConsentGate() {
+  const pathname = usePathname();
   const [needsConsent, setNeedsConsent] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [terms, setTerms] = useState(false);
@@ -25,14 +31,18 @@ export function ConsentGate() {
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user) {
+        setNeedsConsent(false);
+        return;
+      }
 
-      const { data } = await supabase
+      const { data, error: readError } = await supabase
         .from("consents")
         .select("consent_type, version, accepted")
         .eq("user_id", user.id)
         .in("consent_type", ["privacy_notice", "terms"]);
 
+      if (readError) return; // okuma hatasında yanlışlıkla onay isteme
       const rows = data ?? [];
       const okPrivacy = rows.some(
         (r) => r.consent_type === "privacy_notice" && r.version === CONSENT_PRIVACY_VERSION && r.accepted
@@ -40,15 +50,17 @@ export function ConsentGate() {
       const okTerms = rows.some(
         (r) => r.consent_type === "terms" && r.version === CONSENT_TERMS_VERSION && r.accepted
       );
-      if (!okPrivacy || !okTerms) setNeedsConsent(true);
+      setNeedsConsent(!okPrivacy || !okTerms);
     };
 
     void check();
-    const { data } = supabase.auth.onAuthStateChange(() => void check());
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      setTimeout(() => void check(), 0);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
-  if (!needsConsent) return null;
+  if (!needsConsent || OPEN_PATHS.includes(pathname)) return null;
 
   const submit = async () => {
     if (!privacy || !terms) return;
@@ -56,16 +68,17 @@ export function ConsentGate() {
     setError(null);
     try {
       const supabase = createSupabaseBrowserClient();
-      await supabase.rpc("record_consent", {
+      const first = await supabase.rpc("record_consent", {
         p_type: "privacy_notice",
         p_version: CONSENT_PRIVACY_VERSION,
         p_accepted: true,
       });
-      await supabase.rpc("record_consent", {
+      const second = await supabase.rpc("record_consent", {
         p_type: "terms",
         p_version: CONSENT_TERMS_VERSION,
         p_accepted: true,
       });
+      if (first.error || second.error) throw first.error ?? second.error;
       setNeedsConsent(false);
     } catch {
       setError("Onay kaydedilemedi; sayfayı yenileyip tekrar dene.");
@@ -134,8 +147,18 @@ export function ConsentGate() {
         >
           {busy ? "Kaydediliyor…" : "Onaylıyor ve Devam Ediyorum"}
         </button>
+        <button
+          type="button"
+          onClick={async () => {
+            await signOutAction();
+            window.location.assign("/");
+          }}
+          className="w-full cursor-pointer text-xs text-zinc-400 underline"
+        >
+          Çıkış yap
+        </button>
         <p className="text-center text-[11px] text-zinc-500">
-          Metinleri reddedersen hesabını kullanmaya devam edemezsin; Ayarlar&apos;dan hesabını silebilirsin.
+          Metinleri reddedersen hesabını kullanmaya devam edemezsin; <a href="/ayarlar" className="underline">Ayarlar</a>&apos;dan hesabını silebilirsin.
         </p>
       </div>
     </div>

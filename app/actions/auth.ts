@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { mapSupabaseError } from "@/lib/supabase/errors";
+import { safeNext } from "@/lib/safe-next";
 import {
   CONSENT_MARKETING_VERSION,
   CONSENT_PRIVACY_VERSION,
@@ -16,12 +17,14 @@ export interface AuthResult {
   ok: boolean;
   message?: string;
   needsEmailConfirm?: boolean;
+  /** Başarıda istemci bu yola TAM sayfa geçişi yapar (menü/onay kapısı yeni oturumu görsün). */
+  redirectTo?: string;
 }
 
-async function siteOrigin(): Promise<string> {
+async function requestOrigin(): Promise<string> {
   const h = await headers();
   const proto = h.get("x-forwarded-proto") ?? "http";
-  const host = h.get("host") ?? "localhost:3000";
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   return `${proto}://${host}`;
 }
 
@@ -54,12 +57,12 @@ export async function signUpAction(formData: FormData): Promise<AuthResult> {
   const supabase = await createSupabaseServerClient();
 
   // Kullanıcı adını meta alanlara yaz; trigger profili üretirken kullanır.
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { username },
-      emailRedirectTo: `${siteOrigin()}/auth/callback`,
+      emailRedirectTo: `${await requestOrigin()}/auth/callback`,
     },
   });
 
@@ -99,6 +102,10 @@ export async function signUpAction(formData: FormData): Promise<AuthResult> {
     // onay kaydı başarısızsa kayıt akışı bozulmaz; onay kapısı ilk girişte tekrar sorar
   }
 
+  if (data.session) {
+    revalidatePath("/", "layout");
+    return { ok: true, redirectTo: "/" };
+  }
   return { ok: true, needsEmailConfirm: true };
 }
 
@@ -121,16 +128,13 @@ export async function signInAction(formData: FormData): Promise<AuthResult> {
   }
 
   revalidatePath("/", "layout");
-  // KRİTİK: başarıda mutlaka yönlendir. redirect() bir NEXT_REDIRECT hatası fırlatır;
-  // try/catch içinde OLMAMALI. Bu satır yoksa oturum açılır ama sayfa hiç güncellenmez.
-  redirect("/");
+  return { ok: true, redirectTo: safeNext(formData.get("next")) };
 }
 
 export async function signOutAction(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/");
 }
 
 export async function requestPasswordResetAction(formData: FormData): Promise<AuthResult> {
@@ -139,7 +143,7 @@ export async function requestPasswordResetAction(formData: FormData): Promise<Au
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteOrigin()}/auth/callback?next=/sifre-sifirla`,
+    redirectTo: `${await requestOrigin()}/auth/callback?next=/sifre-sifirla`,
   });
   if (error) return { ok: false, message: mapSupabaseError(error) };
   return { ok: true };
@@ -157,12 +161,15 @@ export async function updatePasswordAction(formData: FormData): Promise<AuthResu
 }
 
 /** Google OAuth — sunucudan sağlayıcı URL'sine yönlendir. */
-export async function signInWithGoogleAction(): Promise<void> {
+export async function signInWithGoogleAction(formData: FormData): Promise<AuthResult> {
   const supabase = await createSupabaseServerClient();
-  await supabase.auth.signInWithOAuth({
+  const next = safeNext(formData.get("next"));
+  const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${siteOrigin()}/auth/callback`,
+      redirectTo: `${await requestOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
+  if (error || !data.url) return { ok: false, message: "Google ile giriş başlatılamadı." };
+  redirect(data.url);
 }

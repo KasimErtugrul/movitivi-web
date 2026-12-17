@@ -135,7 +135,9 @@ export function DetailCommunity({ tmdbId, mediaType, title }: DetailCommunityPro
 
     void loadPublic();
     void syncUser();
-    const { data } = supabase.auth.onAuthStateChange(() => void syncUser());
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      setTimeout(() => void syncUser(), 0);
+    });
     return () => data.subscription.unsubscribe();
   }, [tmdbId, mediaType, loadComments]);
 

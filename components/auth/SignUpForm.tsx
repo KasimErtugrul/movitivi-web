@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useActionState } from "react";
+import { useCallback, useEffect, useActionState } from "react";
 import { signUpAction, type AuthResult } from "@/app/actions/auth";
 
 const initial: AuthResult = { ok: false };
@@ -9,6 +9,10 @@ const initial: AuthResult = { ok: false };
 export function SignUpForm() {
   const wrapped = useCallback((prev: AuthResult, fd: FormData) => signUpAction(fd), []);
   const [state, action, pending] = useActionState(wrapped, initial);
+
+  useEffect(() => {
+    if (state.ok && state.redirectTo) window.location.assign(state.redirectTo);
+  }, [state]);
 
   if (state.ok) {
     return (

@@ -2,7 +2,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { createSupabaseServerClient, getServerUser } from "@/lib/supabase/server";
 import { mapSupabaseError } from "@/lib/supabase/errors";
 import { type ActionResult } from "./titles";
@@ -87,10 +86,11 @@ export async function exportMyDataAction(): Promise<ActionResult<unknown>> {
 }
 
 /** Hesap silme: iki aşamalı onay istemcide; burada tek çağrı + signOut + redirect. */
-export async function deleteMyAccountAction(): Promise<void> {
+export async function deleteMyAccountAction(): Promise<ActionResult> {
   const supabase = await createSupabaseServerClient();
-  await supabase.rpc("delete_my_account");
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) return { ok: false, message: mapSupabaseError(error) };
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/?silindi=1");
+  return { ok: true };
 }

@@ -102,7 +102,12 @@ export function SettingsClient() {
 
   const deleteAccount = async () => {
     if (!profile || deleteConfirm !== profile.username) return;
-    await deleteMyAccountAction(); // signOut + redirect içerir
+    const res = await deleteMyAccountAction();
+    if (!res.ok) {
+      setMessage({ ok: false, text: res.message ?? "Hesap silinemedi." });
+      return;
+    }
+    window.location.assign("/?silindi=1");
   };
 
   if (!profile) {
@@ -232,6 +237,7 @@ export function SettingsClient() {
               Hesabımı Sil
             </button>
           </div>
+          {message && !message.ok && <p className="mt-2 text-sm text-rose-200">{message.text}</p>}
         </div>
       </section>
 

@@ -35,7 +35,10 @@ export function MyRecommendations() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     const { data } = await supabase
       .from("recommendations")
       .select("*, titles(id,tmdb_id,media_type,title,year,poster_path)")

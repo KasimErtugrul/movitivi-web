@@ -47,7 +47,9 @@ export function SiteWall({ initialComments, limit = 30 }: WallProps) {
       }
     };
     void sync();
-    const { data } = supabase.auth.onAuthStateChange(() => void sync());
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      setTimeout(() => void sync(), 0);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 

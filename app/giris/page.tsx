@@ -6,7 +6,7 @@ export const metadata = { title: "Giriş Yap" };
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ hata?: string }>;
+  searchParams: Promise<{ hata?: string; next?: string }>;
 }) {
   const params = await searchParams;
 
@@ -18,7 +18,7 @@ export default async function SignInPage({
           <p className="text-sm text-zinc-400">Giriş yap, kaldığın yerden devam et.</p>
         </div>
         <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-md">
-          <SignInForm confirmError={params.hata === "dogrulama"} />
+          <SignInForm confirmError={params.hata === "dogrulama"} next={params.next} />
         </div>
         <div className="flex items-center justify-between text-sm">
           <Link href="/sifremi-unuttum" className="text-zinc-400 hover:text-amber-300">

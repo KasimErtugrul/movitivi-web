@@ -4,6 +4,7 @@
 // Üst menü oturum durumu: browser client ile canlı dinlenir (sayfayı dinamikleştirmez).
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOutAction } from "@/app/actions/auth";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -22,6 +23,7 @@ export function UserMenu() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
@@ -55,9 +57,12 @@ export function UserMenu() {
     };
 
     void load();
-    const { data } = supabase.auth.onAuthStateChange(() => void load());
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      // Callback içinde doğrudan Supabase çağrısı kilitlenmeye yol açabilir.
+      setTimeout(() => void load(), 0);
+    });
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -133,7 +138,12 @@ export function UserMenu() {
             </Link>
           ))}
           <div className="my-1 border-t border-white/10" />
-          <form action={signOutAction}>
+          <form
+            action={async () => {
+              await signOutAction();
+              window.location.assign("/");
+            }}
+          >
             <button
               type="submit"
               className="w-full cursor-pointer px-4 py-2 text-left text-sm text-rose-300 transition hover:bg-white/5"

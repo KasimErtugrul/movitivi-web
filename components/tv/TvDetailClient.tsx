@@ -10,6 +10,7 @@ import { RelatedSection } from "@/components/detail/RelatedSection";
 import { TrailerModal } from "@/components/detail/TrailerModal";
 import { VideosSection } from "@/components/detail/VideosSection";
 import { WatchProvidersSection } from "@/components/detail/WatchProvidersSection";
+import { DetailCommunity } from "@/components/community/DetailCommunity";
 import { TvHero } from "./TvHero";
 import { TvOverviewSection } from "./TvOverviewSection";
 import { TvSeasonsSection } from "./TvSeasonsSection";

@@ -13,6 +13,7 @@ import { RelatedSection } from "./RelatedSection";
 import { TrailerModal } from "./TrailerModal";
 import { VideosSection } from "./VideosSection";
 import { WatchProvidersSection } from "./WatchProvidersSection";
+import { DetailCommunity } from "@/components/community/DetailCommunity";
 
 interface MediaDetailClientProps {
   media: MovieDetailModel;

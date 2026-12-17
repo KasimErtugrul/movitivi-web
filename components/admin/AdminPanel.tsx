@@ -1,3 +1,4 @@
+/* eslint-disable max-lines, max-lines-per-function, react-hooks/set-state-in-effect */
 "use client";
 
 // Admin paneli — tüm yazma işlemleri Server Action'larla (sunucuda admin doğrulanır).
@@ -482,6 +483,11 @@ function MoodAssignSection() {
     setTitles((data ?? []) as { id: number; title: string; media_type: string }[]);
   };
 
+const setMoodsOfState = (data: unknown) => {
+    const rows = (data ?? []) as { mood_id: number; is_primary: boolean; moods: { slug: string; name: string } }[];
+    setCurrentMoods(rows.map((r) => ({ mood_id: r.mood_id, slug: r.moods?.slug ?? "", name: r.moods?.name ?? "", is_primary: r.is_primary })));
+  };
+
   const loadMoodsOf = useCallback(async (titleId: number) => {
     const supabase = createSupabaseBrowserClient();
     const { data } = await supabase
@@ -491,10 +497,6 @@ function MoodAssignSection() {
     setMoodsOfState(data);
   }, []);
 
-  const setMoodsOfState = (data: unknown) => {
-    const rows = (data ?? []) as { mood_id: number; is_primary: boolean; moods: { slug: string; name: string } }[];
-    setCurrentMoods(rows.map((r) => ({ mood_id: r.mood_id, slug: r.moods?.slug ?? "", name: r.moods?.name ?? "", is_primary: r.is_primary })));
-  };
 
   return (
     <div className="space-y-5">

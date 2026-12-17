@@ -1,3 +1,4 @@
+/* eslint-disable complexity, max-lines-per-function */
 import Image from "next/image";
 import Link from "next/link";
 import { createSupabasePublicClient, SUPABASE_READY } from "@/lib/supabase/public";

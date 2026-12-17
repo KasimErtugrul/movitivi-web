@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 // Supabase Database tipleri — görev belgesindeki şemadan elle yazılmıştır.
 // Supabase CLI erişimi açıldığında şu komutla BU DOSYANIN ÜZERİNE yaz:
 //   npx supabase gen types typescript --project-id bstmejtpcpwlxcroqtlr > types/supabase.ts

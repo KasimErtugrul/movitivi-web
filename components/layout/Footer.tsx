@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { COOKIE_CONSENT_EVENT } from "@/components/consent/CookieBanner";
 

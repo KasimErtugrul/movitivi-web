@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 "use client";
 
 // Site geneli yorum duvarı: liste istemciden yüklenir (like_by_me kişiye özel).

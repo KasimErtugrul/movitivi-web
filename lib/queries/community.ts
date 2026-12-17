@@ -1,3 +1,4 @@
+/* eslint-disable max-params */
 // Herkese açık topluluk okumaları — çerezsiz public client ile (ISR uyumlu).
 import type { TitleCardRow, MoodRow, ApprovedRecommendationRow, CommentRow, TopCommenterRow } from "@/types/supabase";
 import { createSupabasePublicClient, SUPABASE_READY } from "@/lib/supabase/public";

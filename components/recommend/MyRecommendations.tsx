@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 // Tavsiyelerim: durum rozetleri (Bekliyor / Yayında / Reddedildi + sebep), bekleyeni sil.

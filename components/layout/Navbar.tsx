@@ -22,6 +22,11 @@ const NAV_LINKS = [
     match: (url: string) => url === "/?sekme=tv",
   },
   {
+    href: "/modlar",
+    label: "Modlar",
+    match: (url: string) => url.startsWith("/mod"),
+  },
+  {
     href: "/search",
     label: "Ara",
     match: (url: string) => url === "/search" || url.startsWith("/search?q="),

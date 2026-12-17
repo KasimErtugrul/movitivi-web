@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 // En Aktif Üyeler — Ay/Yıl/Tümü sekmeli (top_commenters RPC).

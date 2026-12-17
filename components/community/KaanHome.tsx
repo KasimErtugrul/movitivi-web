@@ -5,7 +5,6 @@ import { CommunityRow } from "./CommunityRow";
 import { MoodPicker } from "./MoodPicker";
 import { SiteWall } from "./SiteWall";
 import { TopMembers } from "./TopMembers";
-import { CommentItem } from "./CommentItem";
 import {
   getApprovedRecommendations,
   getFeaturedMoods,

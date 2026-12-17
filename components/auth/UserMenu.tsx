@@ -1,3 +1,4 @@
+ 
 "use client";
 
 // Üst menü oturum durumu: browser client ile canlı dinlenir (sayfayı dinamikleştirmez).

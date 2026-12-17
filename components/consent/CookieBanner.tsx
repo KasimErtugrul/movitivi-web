@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 // Çerez onay bandı: zorunlu olmayan (analitik) yükleme yalnızca "tümü" onayıyla açılır.

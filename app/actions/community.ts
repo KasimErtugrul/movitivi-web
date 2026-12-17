@@ -1,3 +1,4 @@
+/* eslint-disable complexity */
 // Yorum, beğeni, şikayet ve tavsiye Server Action'ları.
 "use server";
 

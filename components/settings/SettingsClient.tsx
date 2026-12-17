@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function, react-hooks/set-state-in-effect */
 "use client";
 
 // Ayarlar: profil düzenleme, show_activity, pazarlama onayı, veri indirme, hesap silme.

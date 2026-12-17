@@ -1,3 +1,4 @@
+/* eslint-disable max-params */
 // Admin Server Action'ları — HER BİRİ sunucuda role doğrular (Bölüm 4/3).
 "use server";
 

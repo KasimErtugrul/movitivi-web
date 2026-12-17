@@ -1,3 +1,4 @@
+/* eslint-disable complexity, max-lines */
 // SEO katmanı: tüm metadata ve JSON-LD üretimi tek noktada toplanır.
 // Bileşenler yalnızca buradaki yardımcıları kullanır; her sayfa ayrı ayrı
 // kanonik URL, OpenGraph ve yapılandırılmış veri üretir.

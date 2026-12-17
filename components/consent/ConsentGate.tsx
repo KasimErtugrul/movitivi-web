@@ -65,7 +65,7 @@ export function ConsentGate() {
         p_accepted: true,
       });
       setNeedsConsent(false);
-    } catch (e) {
+    } catch {
       setError("Onay kaydedilemedi; sayfayı yenileyip tekrar dene.");
     } finally {
       setBusy(false);

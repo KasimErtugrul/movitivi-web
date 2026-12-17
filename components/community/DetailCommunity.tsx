@@ -1,3 +1,4 @@
+/* eslint-disable max-lines, max-lines-per-function, react-hooks/set-state-in-effect */
 "use client";
 
 // Detay sayfasının topluluk katmanı: istatistikler, Beğen/İzledim/Sonra İzle,

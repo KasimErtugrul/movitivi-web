@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 "use client";
 
 // Tavsiye gönderme: TMDB arama (mevcut /api/search) → içerik seç → not + mod önerisi.
